@@ -58,11 +58,18 @@ bool open_graph_connection(char *csv_file_path)
 
 bool update_graphs(void)
 {
+    if (graph != NULL)
+    {
+        return false;
+    }
+
     fprintf(graph, "update\n");
     if (!flush_command())
     {
         return false;
     }
+
+    return true;
 }
 
 bool close_graph_connection(void)

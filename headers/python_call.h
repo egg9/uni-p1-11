@@ -10,7 +10,7 @@
 //@returns 
 //false if the connection could not be opened or if a connection was made
 //true if the connection was opened successfully
-bool open_graph_connection(void);
+bool open_graph_connection(char *csv_file_path);
 //updates every open graph
 bool update_graphs(void);
 //closes the connection to the graphing script and every graph
