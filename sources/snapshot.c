@@ -46,10 +46,13 @@ bool create_snapshot(snapshot_t *linked_list, grid_t grid)
     }
 
     // Assinging values to the new snapshot
-    linked_list->tail->grid = grid;
-    linked_list->tail->grid.stats = calloc(1, grid.x_size * grid.y_size * sizeof(stats_t));
-    memcpy(linked_list->tail->grid.stats, grid.stats, grid.x_size * grid.y_size * sizeof(stats_t));
-    linked_list->tail->next = NULL;
+    new_snapshot_node->grid = grid;
+    new_snapshot_node->grid.stats = calloc(1, grid.x_size * grid.y_size * sizeof(stats_t));
+    memcpy(new_snapshot_node->grid.stats, grid.stats, grid.x_size * grid.y_size * sizeof(stats_t));
+
+    //updating the parent struct
+    linked_list->tail->next = new_snapshot_node;
+    linked_list->tail = new_snapshot_node;
 
     return true;
 }
@@ -116,6 +119,8 @@ bool generate_csv(const snapshot_t *linked_list, char *path)
         }
         temp_snapshot_node_ptr = temp_snapshot_node_ptr->next;
     }
+    fprintf(fptr, "0");
+
     fclose(fptr);
 
     return true;

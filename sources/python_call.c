@@ -102,6 +102,11 @@ bool open_graph_cell(long long cell)
         return false;
     }
 
+    if (array_locate(graphs, cell, graphs[0]) != 1) {
+        fprintf(stderr, "Cell %lld is already opened\n", cell);
+        return false;
+    }
+
     long long *temp_ptr = (long long *)realloc(graphs, (graphs[0] + 1) * sizeof(long long));
     if (temp_ptr == NULL)
     {
@@ -144,6 +149,30 @@ bool close_graph_cell(long long cell)
         return false;
     }
 
+    int located_index = array_locate(graphs, cell, graphs[0]);
+    if (located_index == -1)
+    {
+        fprintf(stderr, "choosen cell is not open: %lld\n", cell);
+        return false;
+    }
+    else if (located_index != graphs[0])
+    {
+        memmove(graphs + located_index, graphs + located_index + 1, (graphs[0] - located_index) * sizeof(long long));
+    }
+
     --graphs[0];
     return true;
+}
+
+static int array_locate(const long long *haystack, const long long needle, size_t size)
+{
+    for (int i = 1; i < size; ++i)
+    {
+        if (haystack[i] == needle)
+        {
+            return i;
+        }
+    }
+
+    return -1;
 }

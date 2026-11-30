@@ -67,27 +67,26 @@ csv_file_path = sys.argv[1]
 
 
 def read_csv():
-    day = 1 #the csv file start on day 0, but 1 makes the math easier
+    day = 0 
     with open(csv_file_path, "r") as file:
-        fields = file.readline().strip().split(", ")
-        cell_to_graph["-1"].memory = dict( [(fields[index].lower(), [0.0]) for index in range(2, len(fields))] )
+        fields = file.readline().lower().strip().split(", ")
+        for key in cell_to_graph.keys():
+            cell_to_graph[key].memory = dict( [(fields[index], [0.0]) for index in range(2, len(fields))] )
 
         sums = [0.0] * (len(fields)-2)
         for line_number, line in enumerate(islice(file, 1, None), start=2):
             splitted_line_inner = line.split(", ")
             
             for index, part in enumerate( splitted_line_inner[2:] ):
-                if (day < int(splitted_line_inner[0])):
-                    day+=1
-                    cell_to_graph["-1"].memory[fields[index+2]][-1] = sums[index]/((line_number-2)/day)
+                if (day != int(splitted_line_inner[0])):
+                    day = int(splitted_line_inner[0])
+                    cell_to_graph["-1"].memory[fields[index+2]][-1] = sums[index]/((line_number-2)/(day+1))
                     cell_to_graph["-1"].memory[fields[index+2]].append(0)
 
                 number = float(part)
                 sums[index] += number
-                if (cell_to_graph.get(fields[index+2]) != None):
-                    cell_to_graph[fields[index+2]].memory[splitted_line_inner[index]].append(number)
-
-
+                if (cell_to_graph.get(splitted_line_inner[1]) != None):
+                    cell_to_graph[splitted_line_inner[1]].memory[fields[index+2]].append(number)
 
 
 
@@ -99,7 +98,7 @@ def read_stdin():
         queue.put( str_pipe.strip() )
 
     plt.close('all')
-    sys.exit(0)
+    queue.put("quit")
 
 threading.Thread(target = read_stdin, daemon=True ).start()
 
@@ -107,9 +106,13 @@ plt.ion()
 #Main loop
 while (True):
 
-
     #Interpreting the commands
-    command = queue.get().lower().split(" ")
+    command = []
+    try:
+        command = queue.get(timeout=0.05).lower().split(" ")
+    except Queue.Empty:
+        plt.pause(0.05)            # keeps the GUI alive
+        continue
 
     match command[0]:
         case "open":
@@ -117,7 +120,7 @@ while (True):
                 cell_to_graph[command[1]] = Plot(
                     plt.subplot_mosaic(
                     [["stat_graph", "stat_graph", "stat_graph"],
-                    ["rates", "r_1", "icu"]], layout="constrained"),
+                    ["rates", "r_t", "icu"]], layout="constrained"),
                     dict(),
                     False
                     )
@@ -125,6 +128,8 @@ while (True):
 
         case "close":
             if (len(command) == 2):
+                if (command[1] == "-1"):
+                    exit(0)
                 figure = cell_to_graph[command[1]].fig
                 if plt.fignum_exists(figure.number):
                     plt.close(figure)
@@ -138,7 +143,11 @@ while (True):
         case "update":
             pass
 
+        case "quit":
+            exit(0)
+            
         case _:
+            plt.pause(0.1)
             continue
 
 
@@ -150,9 +159,8 @@ while (True):
     x_axis = list(range(len(cell_to_graph["-1"].memory["susceptible"])))
 
     for key in cell_to_graph.keys():
-        if plt.fignum_exists(cell_to_graph[command[1]].fig.number):
-            plt.close(cell_to_graph[command[1]].fig)
-            plt.pause(0.1)
+        if not plt.fignum_exists(cell_to_graph[key].fig.number):
+            continue
         
         plot = cell_to_graph[key]
 
@@ -160,21 +168,27 @@ while (True):
         graphs["susceptible"].set_data(x_axis, plot.memory["susceptible"])
         graphs["infectious"].set_data(x_axis, plot.memory["infectious"])
         graphs["recovered"].set_data(x_axis, plot.memory["recovered"])
+        plot.axd["stat_graph"].relim()
+        plot.axd["stat_graph"].autoscale_view()
         
         if key == "-1":
             pass
             #plot.axd["heatmap"].plot(x_axes, plot.memory["susceptible"], color = 'b', label = "susceptible")
     
         plot.axd["rates"].get_lines()[0].set_data(x_axis, plot.memory["recovery_rate"])
+        plot.axd["rates"].relim()
+        plot.axd["rates"].autoscale_view()
     
         plot.axd["r_t"].get_lines()[0].set_data(x_axis, plot.memory["r_t"])
+        plot.axd["r_t"].relim()
+        plot.axd["r_t"].autoscale_view()
 
         #plot.axd["icu"].get_lines()[0].set_data(x_axis, plot.memory["icu"])
 
 
     #Show plots
     plt.show(block=False)
-    plt.pause(0.1)
+    plt.pause(0.2)
 
 
 plt.close('all')
