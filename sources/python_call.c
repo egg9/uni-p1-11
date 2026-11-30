@@ -1,47 +1,142 @@
 #include "../headers/python_call.h"
 
 #ifdef _WIN32
-#define PLOT_CMD "python graph.py 2>python_std.txt"
+#define PLOT_CMD "python graph.py"
+#define python_command_size 69
 #define popen _popen
 #define pclose _pclose
 #else
-#define PLOT_CMD "python3 graph.py 2>python_std.txt"
+#define PLOT_CMD "python3 graph.py"
+#define python_command_size 70
 #endif
 
+// The pointer to the script and its stdin
 static FILE *graph = NULL;
+// stores what cells has been opened
+// the first index is the lenght of the list
+static long long *graphs = NULL;
+static char python_command[python_command_size] = "\0";
 
-void open_graph()
+/**@returns
+ * false if the message was not sendt
+ * true if the message was sendt
+ * */
+static bool flush_command(void)
 {
-
-    graph = popen(PLOT_CMD, "w");
-    if (!graph)
-    {
-        fprintf(stderr, "Can't open graph");
-        exit(1);
-        return;
-    }
-    return;
-}
-
-void append_day_graph(stats_t st, stats_const_t st_const)
-{
-    double total_population = st.susceptible + st.infectious + st.recovered;
-    fprintf(graph, "%lf %lf %lf %lf %lf %lf %d %lf\n", st.susceptible / total_population * 100, st.infectious / total_population * 100, st.recovered / total_population * 100, st_const.recovery_rate, st_const.transmission_rate, st_const.immunity_wane, st_const.duration, st.R_t);
     if (fflush(graph) != 0)
     {
-        fprintf(stderr, "Can't see the graph, starting a new session");
+        fprintf(stderr, "Lost connection to the graphing script, restoring the connetion\n");
 
-        close_graph();
-        open_graph();
+        close_graph_connection();
+        open_graph_connection(python_command);
+
+        return false;
     }
+    return true;
 }
 
-bool close_graph()
+bool open_graph_connection(char *csv_file_path)
 {
     if (graph != NULL)
     {
-        pclose(graph);
-        return true;
+        fprintf(stderr, "Connection to the graphing script has been already established\n");
+        return false;
     }
-    return false;
+
+    snprintf(python_command, python_command_size, "%s %s 2>python_std.txt", PLOT_CMD, csv_file_path);
+    graph = popen(python_command, "w");
+    if (!graph)
+    {
+        fprintf(stderr, "Can not open graph\n");
+        return false;
+    }
+
+    graphs = (long long *)malloc(sizeof(long long));
+    graphs[0] = 0;
+    return true;
+}
+
+bool update_graphs(void)
+{
+    fprintf(graph, "update\n");
+    if (!flush_command())
+    {
+        return false;
+    }
+}
+
+bool close_graph_connection(void)
+{
+    if (graph == NULL)
+    {
+        fprintf(stderr, "Non connection to the graphing script has been already established\n");
+        return false;
+    }
+
+    fprintf(graph, "close\n");
+    flush_command();
+
+    free(graphs);
+
+    pclose(graph);
+    return true;
+}
+
+bool open_graph_cell(long long cell)
+{
+    if (graph == NULL)
+    {
+        fprintf(stderr, "Non connection to the graphing script has been already established\n");
+        return false;
+    }
+    if (cell < -1)
+    {
+        fprintf(stderr, "open_graph_cell did not receive correct input, expected 'cell' >= -1 got %lld\n", cell);
+        return false;
+    }
+
+    long long *temp_ptr = (long long *)realloc(graphs, (graphs[0] + 1) * sizeof(long long));
+    if (temp_ptr == NULL)
+    {
+        fprintf(stderr, "Can not reserve memory in open_graph_cell\n");
+        return false;
+    }
+    else
+    {
+        graphs = temp_ptr;
+    }
+
+    fprintf(graph, "open %lld\n", cell);
+    if (!flush_command())
+    {
+        return false;
+    }
+
+    graphs[graphs[0]] = cell;
+    ++graphs[0];
+
+    return true;
+}
+
+bool close_graph_cell(long long cell)
+{
+    if (graph == NULL)
+    {
+        fprintf(stderr, "Non connection to the graphing script has been already established\n");
+        return false;
+    }
+    if (cell < 0)
+    {
+        fprintf(stderr, "close_graph_cell did not receive correct input, expected 'cell' >= 0 got %lld\n", cell);
+        return false;
+    }
+
+    fprintf(graph, "close %lld\n", cell);
+    if (!flush_command())
+    {
+        return false;
+    }
+
+    --graphs[0];
+    return true;
 }

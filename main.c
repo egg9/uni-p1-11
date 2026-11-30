@@ -69,7 +69,7 @@ int main(void)
         printf("Something with snapshots went wrong, trying again\n");
     }
 
-    open_graph();
+    open_graph_connection();
     // printf("Susceptible: %lf\n", read_stats()->susceptible); // Test case that successfully reads the saved value
 
     bool running = true;
@@ -112,7 +112,7 @@ int main(void)
             break;
         }
     }
-    generate_csv("project.csv");
+    generate_csv(town_snapshots);
     return 0;
 }
 
@@ -179,7 +179,7 @@ static void skip_days(snapshot_t **snapshot, const grid_t *town)
             .recovered = total_recovered,
             .R_t = total_R_t / cells // average R_t, not the sum
         };
-        append_day_graph(town_total, town->stats_const);
+        update_graphs();
 
         printf("susceptible: %d\n", (int)total_susceptible);
         printf("infectious: %d\n", (int)total_infectious);
