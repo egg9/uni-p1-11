@@ -7,7 +7,8 @@ set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${Project1_SOURCE_DIR})
 file(GLOB SOURCES CONFIGURE_DEPENDS "sources/*.c")
 
 # 2. Include main.c along with all gathered source files
-add_executable(main main.c ${SOURCES})
+add_executable(main main.c ${SOURCES}
+        google-test/unit_test.c)
 
 # 3. Tell the compiler where to look for your header files (.h)
 target_include_directories(main PRIVATE headers)
