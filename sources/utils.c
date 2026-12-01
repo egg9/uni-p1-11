@@ -1,5 +1,6 @@
 #include "utils.h"
 
+
 // size_t is unsigned int)
 long long str2ll(const char *buffer, bool *error)
 {
