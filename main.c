@@ -112,6 +112,7 @@ int main(void)
             break;
         }
     }
+    free_grid(town);
     return 0;
 }
 

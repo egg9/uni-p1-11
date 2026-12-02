@@ -49,16 +49,48 @@ void test_string2ll_1(void) {
 
     long long result = str2ll(buffer, &value);
 
+    TEST_ASSERT_TRUE(value);
     TEST_ASSERT_EQUAL_INT(0, result);
 }
 
 void test_string2ll_2(void) {
-    char buffer[7] = "12000";
+    char buffer[] = "12000";
     bool value = true;
 
     long long result = str2ll(buffer, &value);
 
+    TEST_ASSERT_FALSE(value);
     TEST_ASSERT_EQUAL_INT(12000, result);
+}
+
+void test_string2int_1(void) {
+    char buffer[] = "abc";
+    bool value = true;
+
+    long long result = str2ll(buffer, &value);
+
+    TEST_ASSERT_TRUE(value);
+    TEST_ASSERT_EQUAL_INT(0, result);
+}
+
+void test_string2int_2(void) {
+    char buffer[] = "2324223";
+    bool value = true;
+
+    long long result = str2ll(buffer, &value);
+
+    TEST_ASSERT_FALSE(value);
+    TEST_ASSERT_EQUAL_INT(2324223, result);
+}
+
+void test_string2int_3(void) {
+    char buffer[] = "232abc";
+    bool value = false;
+
+    long long result = str2ll(buffer, &value);
+
+    TEST_ASSERT_TRUE(value);
+    TEST_ASSERT_EQUAL_INT(0, result);
 }
 
 int main(void) {
@@ -67,5 +99,8 @@ int main(void) {
     RUN_TEST(test_config);
     RUN_TEST(test_string2ll_1);
     RUN_TEST(test_string2ll_2);
+    RUN_TEST(test_string2int_1);
+    RUN_TEST(test_string2int_2);
+    RUN_TEST(test_string2int_3);
     return UNITY_END();
 }

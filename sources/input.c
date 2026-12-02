@@ -1,5 +1,7 @@
 #include "../headers/input.h"
 
+#include "utils.h"
+
 bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
 { // Løsning med returtype struct, overvej void hvis stats_t kan være global og static
     // Tekst der introducerer programmet (evt. bare have det i main)
