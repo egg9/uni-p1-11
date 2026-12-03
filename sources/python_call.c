@@ -17,6 +17,19 @@ static FILE *graph = NULL;
 static long long *graphs = NULL;
 static char python_command[python_command_size] = "\0";
 
+static int array_locate(const long long *haystack, const long long needle, size_t size)
+{
+    for (int i = 1; i < size; ++i)
+    {
+        if (haystack[i] == needle)
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
 /**@returns
  * false if the message was not sendt
  * true if the message was sendt
@@ -102,7 +115,8 @@ bool open_graph_cell(long long cell)
         return false;
     }
 
-    if (array_locate(graphs, cell, graphs[0]) != 1) {
+    if (array_locate(graphs, cell, graphs[0]) != 1)
+    {
         fprintf(stderr, "Cell %lld is already opened\n", cell);
         return false;
     }
@@ -162,17 +176,4 @@ bool close_graph_cell(long long cell)
 
     --graphs[0];
     return true;
-}
-
-static int array_locate(const long long *haystack, const long long needle, size_t size)
-{
-    for (int i = 1; i < size; ++i)
-    {
-        if (haystack[i] == needle)
-        {
-            return i;
-        }
-    }
-
-    return -1;
 }

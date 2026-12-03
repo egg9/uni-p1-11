@@ -2,6 +2,7 @@ from matplotlib.animation import FuncAnimation
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from matplotlib.axes import Axes
+from itertools import takewhile
 from itertools import islice
 import random
 import threading
@@ -25,32 +26,18 @@ class Plot():
             #self.axd["heatmap"].plot([], [], color = 'b', label = "susceptible")
     
         self.axd["rates"].set_title("rates")
-        self.axd["rates"].plot([], [], color = 'b', label = "susceptible")
+        self.axd["rates"].plot([], [], color = 'b', label = "rates")
     
-        self.axd["r_t"].set_title("Effective reproduction number R\u2081")
-        self.axd["r_t"].plot([], [], color = 'b', label = "susceptible")
+        self.axd["r_t"].set_title("R\u209c")
+        self.axd["r_t"].plot([], [], color = 'b', label = "\u209c")
 
         #self.axd["icu"].plot([], [], color = 'b', label = "susceptible")
 
+if len(sys.argv) < 2:
+    exit(0)
+csv_file_path = sys.argv[1]
 
-#How to communicate with the csv file
-csv_present = dict()
-"""    
-    "day": 0,
-    "cell": 1,
-    "susceptible": 2,
-    "infectious": 3,
-    "recovered": 4,
-    #
-    "recovery_rate": 5,
-    "transmission_rate": 6,
-    "immunity_wane": 7,
-    #
-    "duration": 8,
-    "R_t": 9
-"""
-
-#long long cell -> (fig, axd, double/int values with respect for time)
+#long long cell -> (fig, axd, double values with respect for time callable by name, ?main_graph)
 cell_to_graph: dict[str, Plot] = {
     "-1": Plot(
         plt.subplot_mosaic(
@@ -60,35 +47,6 @@ cell_to_graph: dict[str, Plot] = {
         True
         )
 }
-
-if len(sys.argv) < 2:
-    exit(0)
-csv_file_path = sys.argv[1]
-
-
-def read_csv():
-    day = 0 
-    with open(csv_file_path, "r") as file:
-        fields = file.readline().lower().strip().split(", ")
-        for key in cell_to_graph.keys():
-            cell_to_graph[key].memory = dict( [(fields[index], [0.0]) for index in range(2, len(fields))] )
-
-        sums = [0.0] * (len(fields)-2)
-        for line_number, line in enumerate(islice(file, 1, None), start=2):
-            splitted_line_inner = line.split(", ")
-            
-            for index, part in enumerate( splitted_line_inner[2:] ):
-                if (day != int(splitted_line_inner[0])):
-                    day = int(splitted_line_inner[0])
-                    cell_to_graph["-1"].memory[fields[index+2]][-1] = sums[index]/((line_number-2)/(day+1))
-                    cell_to_graph["-1"].memory[fields[index+2]].append(0)
-
-                number = float(part)
-                sums[index] += number
-                if (cell_to_graph.get(splitted_line_inner[1]) != None):
-                    cell_to_graph[splitted_line_inner[1]].memory[fields[index+2]].append(number)
-
-
 
 #queue for commands comming from the c program
 queue = Queue.Queue()
@@ -100,7 +58,69 @@ def read_stdin():
     plt.close('all')
     queue.put("quit")
 
-threading.Thread(target = read_stdin, daemon=True ).start()
+def read_csv():
+    with open(csv_file_path, "r") as file:
+        #set-up
+        fields = file.readline().lower().strip().split(", ")
+        for key in cell_to_graph.keys():
+            cell_to_graph[key].memory = dict( [(fields[index], [0.0]) for index in range(2, len(fields))] )
+
+
+        #reading
+        while True:
+
+            #buffer one day ahead
+            day_buffer = [file.readline().lower().strip().split(", ")]
+            if day_buffer == [['']]:
+                break
+            for cell in range( int(day_buffer[0][1]) ):
+                day_buffer.append( file.readline().lower().strip().split(", ") )
+
+            #assign variables
+            sums = dict( zip(fields[2:], [0.0] * (len(fields)-2)))
+            for cell in day_buffer:
+                for field, value in zip(fields[2:], cell[2:]):
+                    value = float(value)
+                    if (cell_to_graph.get(cell[1]) != None):
+                        cell_to_graph[cell[1]].memory[field].append( value )
+
+                    sums[field] += value
+
+            #assign of averages
+            for key in sums:
+                cell_to_graph["-1"].memory[key].append( sums[key] / len(day_buffer) )
+
+
+
+
+
+
+"""
+        #reading
+        day = 0
+        sums = [0.0] * (len(fields)-2)
+        for line_number, line in enumerate(islice(file, 1, None), start=2):
+            splitted_line = line.split(", ")
+
+            for index, part in enumerate( splitted_line[2:] ):
+                print(f"Line: {line_number}, Day: {day}, Len: {len(cell_to_graph[key].memory["susceptible"])}, Index: {index}")
+
+                if (day != int(splitted_line[0])):
+                    cell_to_graph["-1"].memory[fields[index+2]].append( sums[index]/((line_number-2)/(day+1)) )
+
+                    if (part == splitted_line[-1]):
+                        day = int(splitted_line[0])
+                        sums = [0.0] * (len(fields)-2)
+
+                number = float(part)
+                sums[index] += number
+
+                if (cell_to_graph.get(fields[1]) != None):
+                    cell_to_graph[fields[1]].memory[fields[index+2]].append(number)
+"""
+
+readin_thread = threading.Thread(target = read_stdin, daemon=True )
+readin_thread.start()
 
 plt.ion()
 #Main loop
@@ -111,7 +131,7 @@ while (True):
     try:
         command = queue.get(timeout=0.05).lower().split(" ")
     except Queue.Empty:
-        plt.pause(0.05)            # keeps the GUI alive
+        plt.pause(0.1)
         continue
 
     match command[0]:
@@ -128,15 +148,15 @@ while (True):
 
         case "close":
             if (len(command) == 2):
-                if (command[1] == "-1"):
-                    exit(0)
+
                 figure = cell_to_graph[command[1]].fig
                 if plt.fignum_exists(figure.number):
                     plt.close(figure)
                     plt.pause(0.1)
-                cell_to_graph.pop(command[1])
+                cell_to_graph.pop(command[1], None)
             else:
-                break
+                plt.close('all')
+                exit(0)
 
             continue
 
@@ -144,6 +164,7 @@ while (True):
             pass
 
         case "quit":
+            plt.close('all')
             exit(0)
             
         case _:
@@ -156,7 +177,7 @@ while (True):
 
 
     #Update the plots
-    x_axis = list(range(len(cell_to_graph["-1"].memory["susceptible"])))
+    x_axis = list(range(len(cell_to_graph["-1"].memory["susceptible"][:-1])))
 
     for key in cell_to_graph.keys():
         if not plt.fignum_exists(cell_to_graph[key].fig.number):
@@ -164,22 +185,24 @@ while (True):
         
         plot = cell_to_graph[key]
 
+        
+
         graphs = dict( [(x.get_label(), x ) for x in plot.axd["stat_graph"].get_lines()] )
-        graphs["susceptible"].set_data(x_axis, plot.memory["susceptible"])
-        graphs["infectious"].set_data(x_axis, plot.memory["infectious"])
-        graphs["recovered"].set_data(x_axis, plot.memory["recovered"])
+        graphs["susceptible"].set_data(x_axis, plot.memory["susceptible"][:-1])
+        graphs["infectious"].set_data(x_axis, plot.memory["infectious"][:-1])
+        graphs["recovered"].set_data(x_axis, plot.memory["recovered"][:-1])
         plot.axd["stat_graph"].relim()
         plot.axd["stat_graph"].autoscale_view()
         
-        if key == "-1":
+        if key != "-1":
             pass
             #plot.axd["heatmap"].plot(x_axes, plot.memory["susceptible"], color = 'b', label = "susceptible")
     
-        plot.axd["rates"].get_lines()[0].set_data(x_axis, plot.memory["recovery_rate"])
+        plot.axd["rates"].get_lines()[0].set_data(x_axis, plot.memory["recovery_rate"][:-1])
         plot.axd["rates"].relim()
         plot.axd["rates"].autoscale_view()
     
-        plot.axd["r_t"].get_lines()[0].set_data(x_axis, plot.memory["r_t"])
+        plot.axd["r_t"].get_lines()[0].set_data(x_axis, plot.memory["r_t"][:-1])
         plot.axd["r_t"].relim()
         plot.axd["r_t"].autoscale_view()
 
@@ -188,7 +211,7 @@ while (True):
 
     #Show plots
     plt.show(block=False)
-    plt.pause(0.2)
+    plt.pause(0.1)
 
 
 plt.close('all')
