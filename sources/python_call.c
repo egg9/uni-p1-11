@@ -56,7 +56,18 @@ bool open_graph_connection(char *csv_file_path)
         return false;
     }
 
-    snprintf(python_command, python_command_size, "%s %s 2>python_std.txt", PLOT_CMD, csv_file_path);
+    FILE *fptr = fopen("python_std.txt", "w");
+    if (!fptr)
+    {
+        fprintf(stderr, "Could not open or create an output file for python\n");
+        snprintf(python_command, python_command_size, "%s %s", PLOT_CMD, csv_file_path);
+    }
+    else
+    {
+        snprintf(python_command, python_command_size, "%s %s 2>python_std.txt", PLOT_CMD, csv_file_path);
+        fclose(fptr);
+    }
+
     graph = popen(python_command, "w");
     if (!graph)
     {
