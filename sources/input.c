@@ -8,25 +8,81 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
     // Lav en ny tom struct
     /*stats_t day_one_stats = (stats_t){};
     stats_const_t day_one_stats_const = (stats_const_t){};*/
-
+    char buffer[64];
+    bool value = true;
     // Input nye værdier på felterne
     printf("Input the value for the size of the susceptible group: \n");
-    scanf(" %lf", &day_one_stats->susceptible);
+    do {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+            return 0;
+        }
+        buffer[strcspn(buffer, "\n")] = '\0';
+        day_one_stats->susceptible = str2int(buffer, &value);
+        if (value) {
+            printf("Invalid input, try again");
+        }
+    }while (value);
 
     printf("\nInput the value of the transmission rate as a decimal number: \n");
-    scanf(" %lf", &day_one_stats_const->transmission_rate);
+    do {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+            return 0;
+        }
+        buffer[strcspn(buffer, "\n")] = '\0';
+        day_one_stats_const->transmission_rate = str2double(buffer, &value);
+        if (value) {
+            printf("Invalid input, try again");
+        }
+    }while (value);
+
 
     printf("\nInput the value for the immunity waning time as a whole number \n");
-    scanf(" %lf", &day_one_stats_const->immunity_wane);
+    do {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+            return 0;
+        }
+        buffer[strcspn(buffer, "\n")] = '\0';
+        day_one_stats_const->immunity_wane = str2double(buffer, &value);
+        if (value) {
+            printf("Invalid input, try again");
+        }
+    }while (value);
 
     printf("\nInput the value for the duration of the disease in whole days: \n");
-    scanf(" %d", &day_one_stats_const->duration);
+    do {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+            return 0;
+        }
+        buffer[strcspn(buffer, "\n")] = '\0';
+        day_one_stats_const->duration = str2int(buffer, &value);
+        if (value) {
+            printf("Invalid input, try again");
+        }
+    }while (value);
 
     printf("\nInput the amount of starting infectious: \n");
-    scanf(" %lf", &day_one_stats->infectious);
+    do {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+            return 0;
+        }
+        buffer[strcspn(buffer, "\n")] = '\0';
+        day_one_stats->infectious = str2int(buffer, &value);
+        if (value) {
+            printf("Invalid input, try again");
+        }
+    }while (value);
 
     printf("\nInput the travel rate: \n");
-    scanf(" %lf", &day_one_stats_const->travel_rate);
+    do {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+            return 0;
+        }
+        buffer[strcspn(buffer, "\n")] = '\0';
+        day_one_stats_const->travel_rate = str2double(buffer, &value);
+        if (value) {
+            printf("Invalid input, try again");
+        }
+    }while (value);
 
     if (day_one_stats->infectious < 0)
     {
