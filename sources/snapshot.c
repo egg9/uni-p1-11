@@ -104,7 +104,7 @@ bool generate_csv(const snapshot_t *linked_list, char *path)
         for (long long j = temp_snapshot_node_ptr->grid.x_size * temp_snapshot_node_ptr->grid.y_size -1; j >= 0; --j)
         {
 
-            fprintf(fptr, "%d, %lld, %lf, %lf, %lf, %lf, %lf, %lf, %d, %lf\n",
+            fprintf(fptr, "%d, %lld, %.15lf, %.15lf, %.15lf, %.15lf, %.15lf, %.15lf, %d, %.15lf\n",
                     day, // day
                     j,
                     temp_snapshot_node_ptr->grid.stats[j].susceptible,          //
