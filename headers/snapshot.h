@@ -13,15 +13,26 @@
 
 
 
-typedef struct snapshot_t
-{
+
+struct snapshot_node_t {
     grid_t grid;
-    struct snapshot_t *prev;
+    struct snapshot_node_t *next;
+};
+
+typedef struct
+{
+    struct snapshot_node_t * head;
+    struct snapshot_node_t * tail;
 } snapshot_t;
 
 snapshot_t * initialize_snapshot(grid_t grid);
-bool create_snapshot(snapshot_t ** linked_list, grid_t grid);
-bool generate_csv(const snapshot_t * linked_list);
+bool create_snapshot(snapshot_t * linked_list, grid_t grid);
+
+#define CSV_FILE_PATH_PART_DIR 12
+#define CSV_FILE_PATH_PART_EXTENSION 31
+#define CSV_FILE_PATH_PART_FULLSIZE 36
+bool generate_csv(const snapshot_t * linked_list, char * path);
+
 bool free_snapshots(snapshot_t * linked_list);
 bool check_snapshot(const snapshot_t linked_list);
 

@@ -19,7 +19,7 @@ enum menu_option
 };
 
 static void print_menu(void);
-static void skip_days(snapshot_t **snapshot, const grid_t *town);
+static void skip_days(snapshot_t *snapshot, const grid_t *town);
 static int check_int(const char *prompt);
 static void clear_input_line(void);
 
@@ -69,7 +69,9 @@ int main(void)
         printf("Something with snapshots went wrong, trying again\n");
     }
 
-    open_graph();
+    char csv_file_path[CSV_FILE_PATH_PART_FULLSIZE] = "\0";
+    generate_csv(town_snapshots, csv_file_path);
+    open_graph_connection(csv_file_path);
     // printf("Susceptible: %lf\n", read_stats()->susceptible); // Test case that successfully reads the saved value
 
     bool running = true;
@@ -85,7 +87,7 @@ int main(void)
         switch (choice)
         {
         case MENU_SKIP_DAYS:
-            skip_days(&town_snapshots, town);
+            skip_days(town_snapshots, town);
             break;
 
         case MENU_ADD_RESTRICTION:
@@ -97,7 +99,7 @@ int main(void)
             break;
 
         case MENU_SAVE_CSV:
-            if (!generate_csv(town_snapshots))
+            if (!generate_csv(town_snapshots, csv_file_path))
             {
                 printf("Could not save the CSV file\n");
             }
@@ -105,12 +107,15 @@ int main(void)
 
         case MENU_EXIT:
             running = false;
+            close_graph_connection();
             break;
 
         default:
             printf("Unknown option, choose a number from %d to %d\n", MENU_SKIP_DAYS, MENU_EXIT);
             break;
         }
+        generate_csv(town_snapshots, csv_file_path);
+        update_graphs();
     }
 
     free_snapshots(town_snapshots);
@@ -128,7 +133,7 @@ static void print_menu(void)
     printf("%d. Exit\n", MENU_EXIT);
 }
 
-static void skip_days(snapshot_t **snapshot, const grid_t *town)
+static void skip_days(snapshot_t *snapshot, const grid_t *town)
 {
     int days = check_int("How many days ahead do you want to skip? ");
     if (days < 1)
@@ -214,7 +219,7 @@ static void skip_days(snapshot_t **snapshot, const grid_t *town)
             .recovered = total_recovered,
             .R_t = total_R_t / cells // average R_t, not the sum
         };
-        append_day_graph(town_total, town->stats_const);
+        update_graphs();
 
         printf("susceptible: %d\n", (int)total_susceptible);
         printf("infectious: %d\n", (int)total_infectious);
