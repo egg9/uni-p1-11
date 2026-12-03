@@ -94,7 +94,7 @@ double str2double(const char *buffer, bool *error)
     const double val = strtod(buffer, &end);
     *error = (errno == ERANGE);
 
-    if (error || end == buffer)
+    if (*error || end == buffer || *end != '\0')
     {
         *error = true;
         return 0;

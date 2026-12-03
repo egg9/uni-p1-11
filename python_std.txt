@@ -1,32 +1,32 @@
-/Users/madsulrichpedersen/Documents/GitHub/uni-p1-11/graph.py:86: UserWarning: frames=None which we can infer the length of, did not pass an explicit *save_count* and passed cache_frame_data=True.  To avoid a possibly unbounded cache, frame data caching has been disabled. To suppress this warning either pass `cache_frame_data=False` or `save_count=MAX_FRAMES`.
-  anim = FuncAnimation(fig, update, interval=200, frames = None)
+2026-12-03 10:29:15.106553+0100 Python[63205:5840785] [General] ERROR: Setting <View: 0x7c1ab98280> as the first responder for window <Window: 0x7c1ab98500> windowNumber=ffffffffffffffff, but it is in a different window ((null))! This would eventually crash when the view is freed. The first responder will be set to nil.
+(
+	0   AppKit                              0x0000000198fa9908 -[NSWindow _validateFirstResponder:] + 332
 	1   AppKit                              0x0000000198fa9770 -[NSWindow _setFirstResponder:] + 28
 	2   AppKit                              0x0000000199085ca8 -[NSWindow _realMakeFirstResponder:] + 508
-	3   _macosx.cpython-315-darwin.so       0x000000010887cf04 FigureManager_init + 260
-	4   Python                              0x00000001021cc688 wrap_init + 20
-	5   Python                              0x0000000102108fec wrapperdescr_call + 820
-	6   Python                              0x00000001022a0ff4 _TAIL_CALL_CALL + 1968
-	7   Python                              0x0000000102294cec _PyEval_Vector + 700
-	8   Python                              0x00000001021cc190 slot_tp_init + 320
-	9   Python                              0x00000001021bf4b0 type_call + 148
-	10  Python                              0x00000001022a0ff4 _TAIL_CALL_CALL + 1968
-	11  Python                              0x0000000102294cec _PyEval_Vector + 700
-	12  Python                              0x00000001020f9f88 _PyObject_VectorcallPrepend + 300
-	13  Python                              0x00000001020f86f0 PyObject_Call + 272
-	14  Python                              0x000000010229c2a8 _TAIL_CALL_CALL_FUNCTION_EX + 116
-	15  Python                              0x0000000102294cec _PyEval_Vector + 700
-	16  Python                              0x000000010229498c PyEval_EvalCode + 160
-	17  Python                              0x00000001023a24f4 run_mod + 360
-	18  Python                              0x00000001023a2208 _PyRun_File + 156
-	19  Python                              0x00000001023a1cb0 _PyRun_SimpleFile + 236
-	20  Python                              0x00000001023a1930 _PyRun_AnyFile + 80
-	21  Python                              0x00000001023d5fb0 pymain_run_file_obj + 160
-	22  Python                              0x00000001023d568c pymain_run_file + 72
-	23  Python                              0x00000001023d4e6c Py_RunMain + 1608
-	24  Python                              0x00000001023d6294 pymain_main + 488
-	25  Python                              0x00000001023d6434 Py_BytesMain + 44
+	3   _macosx.cpython-315-darwin.so       0x000000010a1ecf04 FigureManager_init + 260
+	4   Python                              0x0000000103b44688 wrap_init + 20
+	5   Python                              0x0000000103a80fec wrapperdescr_call + 820
+	6   Python                              0x0000000103c18ff4 _TAIL_CALL_CALL + 1968
+	7   Python                              0x0000000103c0ccec _PyEval_Vector + 700
+	8   Python                              0x0000000103b44190 slot_tp_init + 320
+	9   Python                              0x0000000103b374b0 type_call + 148
+	10  Python                              0x0000000103c18ff4 _TAIL_CALL_CALL + 1968
+	11  Python                              0x0000000103c0ccec _PyEval_Vector + 700
+	12  Python                              0x0000000103a71f88 _PyObject_VectorcallPrepend + 300
+	13  Python                              0x0000000103a706f0 PyObject_Call + 272
+	14  Python                              0x0000000103c142a8 _TAIL_CALL_CALL_FUNCTION_EX + 116
+	15  Python                              0x0000000103c0ccec _PyEval_Vector + 700
+	16  Python                              0x0000000103c0c98c PyEval_EvalCode + 160
+	17  Python                              0x0000000103d1a4f4 run_mod + 360
+	18  Python                              0x0000000103d1a208 _PyRun_File + 156
+	19  Python                              0x0000000103d19cb0 _PyRun_SimpleFile + 236
+	20  Python                              0x0000000103d19930 _PyRun_AnyFile + 80
+	21  Python                              0x0000000103d4dfb0 pymain_run_file_obj + 160
+	22  Python                              0x0000000103d4d68c pymain_run_file + 72
+	23  Python                              0x0000000103d4ce6c Py_RunMain + 1608
+	24  Python                              0x0000000103d4e294 pymain_main + 488
+	25  Python                              0x0000000103d4e434 Py_BytesMain + 44
 	26  dyld                                0x000000018f054d7c start + 6652
 )
 /Users/madsulrichpedersen/Documents/GitHub/uni-p1-11/graph.py:86: UserWarning: frames=None which we can infer the length of, did not pass an explicit *save_count* and passed cache_frame_data=True.  To avoid a possibly unbounded cache, frame data caching has been disabled. To suppress this warning either pass `cache_frame_data=False` or `save_count=MAX_FRAMES`.
   anim = FuncAnimation(fig, update, interval=200, frames = None)
-/Library/Frameworks/Python.framework/Versions/3.15/lib/python3.15/site-packages/matplotlib/animation.py:920: UserWarning: Animation was deleted without rendering anything. This is most likely not intended. To prevent deletion, assign the Animation to a variable, e.g. `anim`, that exists until you output the Animation using `plt.show()` or `anim.save()`.

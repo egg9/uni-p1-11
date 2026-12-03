@@ -93,6 +93,28 @@ void test_string2int_3(void) {
     TEST_ASSERT_EQUAL_INT(0, result);
 }
 
+void test_string2double_1(void) {
+    char buffer[] = "232.23";
+    bool value = true;
+
+    double result = str2double(buffer, &value);
+
+    TEST_ASSERT_FALSE(value);
+    TEST_ASSERT_DOUBLE_WITHIN(0.0001, 232.23, result);
+}
+
+void test_string2double_2(void) {
+    char buffer[] = "232.23.22";
+    bool value = true;
+
+    double result = str2double(buffer, &value);
+
+    TEST_ASSERT_TRUE(value);
+    TEST_ASSERT_DOUBLE_WITHIN(0.0001, 0, result);
+}
+
+
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_grid_1);
@@ -102,5 +124,7 @@ int main(void) {
     RUN_TEST(test_string2int_1);
     RUN_TEST(test_string2int_2);
     RUN_TEST(test_string2int_3);
+    RUN_TEST(test_string2double_1);
+    RUN_TEST(test_string2double_2);
     return UNITY_END();
 }

@@ -9,6 +9,7 @@ file(GLOB SOURCES CONFIGURE_DEPENDS "sources/*.c")
 #unity testing framework
 add_library(unity unity/unity.c)
 target_include_directories(unity PUBLIC unity)
+target_compile_definitions(unity PUBLIC UNITY_INCLUDE_DOUBLE)
 
 #The program code without main.c, so tests can call it
 add_library(my_code ${SOURCES})
