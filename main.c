@@ -139,11 +139,44 @@ static void skip_days(snapshot_t **snapshot, const grid_t *town)
 
     for (int day = 0; day < days; day++)
     {
+
+
         double total_susceptible = 0;
         double total_infectious = 0;
         double total_recovered = 0;
         double total_R_t = 0;
         long long cells = (long long)town->x_size * town->y_size;
+
+        stats_t *yesterday = calloc(1, cells * sizeof(stats_t));
+        if (yesterday == NULL) {
+            fprintf(stderr, "Can't reserve memory for yesterday's copy\n");
+            return;
+        }
+        memcpy(yesterday, town->stats, cells * sizeof(stats_t));
+
+        for (int y = 0; y < town->y_size; y++) {
+            for (int x = 0; x < town->x_size; x++) {
+                long long i = (long long)y * town->x_size + x;
+
+                double neighbour_infectious = 0;
+
+                if (x > 0) {
+                    neighbour_infectious += yesterday[i - 1].infectious;
+                }
+                if (x < town->x_size - 1) {
+                    neighbour_infectious += yesterday[i + 1].infectious;
+                }
+                if (y > 0) {
+                    neighbour_infectious += yesterday[i - town->x_size].infectious;
+                }
+                if (y < town->y_size - 1) {
+                    neighbour_infectious += yesterday[i + town->x_size].infectious;
+                }
+
+
+            }
+        }
+
         for (long long index = 0; index < cells; ++index)
         {
             total_susceptible += town->stats[index].susceptible;
