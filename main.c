@@ -161,26 +161,33 @@ static void skip_days(snapshot_t *snapshot, const grid_t *town)
 
         for (int y = 0; y < town->y_size; y++) {
             for (int x = 0; x < town->x_size; x++) {
-                long long i = (long long)y * town->x_size + x;
+                long long index = (long long)y * town->x_size + x;
 
                 double neighbour_infectious = 0;
 
                 if (x > 0) {
-                    neighbour_infectious += yesterday[i - 1].infectious;
+                    neighbour_infectious += yesterday[index - 1].infectious;
                 }
                 if (x < town->x_size - 1) {
-                    neighbour_infectious += yesterday[i + 1].infectious;
+                    neighbour_infectious += yesterday[index + 1].infectious;
                 }
                 if (y > 0) {
-                    neighbour_infectious += yesterday[i - town->x_size].infectious;
+                    neighbour_infectious += yesterday[index - town->x_size].infectious;
                 }
                 if (y < town->y_size - 1) {
-                    neighbour_infectious += yesterday[i + town->x_size].infectious;
+                    neighbour_infectious += yesterday[index + town->x_size].infectious;
                 }
 
+                double town_population = town->stats[index].susceptible + town->stats[index].infectious + town->stats[index].recovered;
+                double new_infectious = town->stats_const.transmission_rate * town->stats[index].susceptible *
+                                        neighbour_infectious * town->stats_const.travel_rate / town_population;
 
+                town->stats[index].infectious += new_infectious;
+                town->stats[index].susceptible -= new_infectious;
+                CalcNextDay(&town->stats[index], town->stats_const);
             }
         }
+        free(yesterday);
 
         for (long long index = 0; index < cells; ++index)
         {
@@ -209,6 +216,7 @@ static void skip_days(snapshot_t *snapshot, const grid_t *town)
             CalcNextDay(&town->stats[index], town->stats_const);
 
         }
+
         create_snapshot(snapshot, *town);
         printf("Transmission rate: %lf\n", town->stats_const.transmission_rate);
 
