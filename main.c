@@ -115,7 +115,6 @@ int main(void)
 
     free_snapshots(town_snapshots);
     free_grid(town);
-
     return 0;
 }
 

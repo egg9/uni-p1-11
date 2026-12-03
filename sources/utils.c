@@ -1,5 +1,6 @@
 #include "utils.h"
 
+
 // size_t is unsigned int)
 long long str2ll(const char *buffer, bool *error)
 {
@@ -14,7 +15,7 @@ long long str2ll(const char *buffer, bool *error)
     const long long val = strtoll(buffer, &end, 10);
     *error = (errno == ERANGE); // Out of range of long long
 
-    if (*error || end == buffer)
+    if (*error || end == buffer || *end != '\0')
     {
         *error = true;
         return 0;
