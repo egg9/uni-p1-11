@@ -71,7 +71,7 @@ bool open_graph_connection(char *csv_file_path)
 
 bool update_graphs(void)
 {
-    if (graph != NULL)
+    if (graph == NULL)
     {
         return false;
     }

@@ -31,6 +31,7 @@ class Plot():
         self.axd["r_t"].set_title("R\u209c")
         self.axd["r_t"].plot([], [], color = 'b', label = "\u209c")
 
+        #self.axd["rates"].set_title("rates")
         #self.axd["icu"].plot([], [], color = 'b', label = "susceptible")
 
 if len(sys.argv) < 2:
@@ -91,33 +92,6 @@ def read_csv():
                 cell_to_graph["-1"].memory[key].append( sums[key] / len(day_buffer) )
 
 
-
-
-
-
-"""
-        #reading
-        day = 0
-        sums = [0.0] * (len(fields)-2)
-        for line_number, line in enumerate(islice(file, 1, None), start=2):
-            splitted_line = line.split(", ")
-
-            for index, part in enumerate( splitted_line[2:] ):
-                print(f"Line: {line_number}, Day: {day}, Len: {len(cell_to_graph[key].memory["susceptible"])}, Index: {index}")
-
-                if (day != int(splitted_line[0])):
-                    cell_to_graph["-1"].memory[fields[index+2]].append( sums[index]/((line_number-2)/(day+1)) )
-
-                    if (part == splitted_line[-1]):
-                        day = int(splitted_line[0])
-                        sums = [0.0] * (len(fields)-2)
-
-                number = float(part)
-                sums[index] += number
-
-                if (cell_to_graph.get(fields[1]) != None):
-                    cell_to_graph[fields[1]].memory[fields[index+2]].append(number)
-"""
 
 readin_thread = threading.Thread(target = read_stdin, daemon=True )
 readin_thread.start()
