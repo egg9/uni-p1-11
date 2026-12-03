@@ -162,24 +162,32 @@ static void skip_days(snapshot_t *snapshot, const grid_t *town)
                 long long index = (long long)y * town->x_size + x;
 
                 double neighbour_infectious = 0;
+                int adjacent_cells = 0;
 
                 if (x > 0) {
                     neighbour_infectious += yesterday[index - 1].infectious;
+                    adjacent_cells += 1;
                 }
                 if (x < town->x_size - 1) {
                     neighbour_infectious += yesterday[index + 1].infectious;
+                    adjacent_cells += 1;
                 }
                 if (y > 0) {
                     neighbour_infectious += yesterday[index - town->x_size].infectious;
+                    adjacent_cells += 1;
                 }
                 if (y < town->y_size - 1) {
                     neighbour_infectious += yesterday[index + town->x_size].infectious;
+                    adjacent_cells += 1;
                 }
 
                 double town_population = town->stats[index].susceptible + town->stats[index].infectious + town->stats[index].recovered;
-                double new_infectious = town->stats_const.transmission_rate * town->stats[index].susceptible *
-                                        neighbour_infectious * town->stats_const.travel_rate / town_population;
+                double new_infectious = 0;
 
+                if (adjacent_cells > 0) {
+                    new_infectious = (town->stats_const.transmission_rate * town->stats[index].susceptible *
+                                      neighbour_infectious * (town->stats_const.travel_rate / adjacent_cells)) / town_population;
+                }
                 town->stats[index].infectious += new_infectious;
                 town->stats[index].susceptible -= new_infectious;
                 CalcNextDay(&town->stats[index], town->stats_const);
