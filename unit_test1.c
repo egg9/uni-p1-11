@@ -23,6 +23,7 @@ void test_config(void) {
     stats_const_t test_grid_stats_const = {0};
 
     int result = load_config("config.txt", &x_size, &y_size, &test_grid_stats, &test_grid_stats_const);
+
     TEST_ASSERT_EQUAL_INT_MESSAGE(1, result, "load_config failed, check path");
     TEST_ASSERT_TRUE_MESSAGE(x_size > 0, "x_size was not read from config.txt");
     TEST_ASSERT_TRUE_MESSAGE(y_size > 0, "y_size was not read from config.txt");

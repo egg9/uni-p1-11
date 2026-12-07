@@ -1,11 +1,15 @@
 #include "snapshot.h"
 
-snapshot_t *initialize_snapshots()
+snapshot_t *initialize_snapshot(grid_t grid)
 {
+    if (!check_grid(grid))
+        return NULL;
+
     snapshot_t *snapshot = calloc(1, sizeof(snapshot_t));
     if (!snapshot)
     {
-        fprintf(stderr, "Can't reserve enough space for the snapshot struct\n");
+        fprintf(stderr, "Can't reserve enough space for the snapshot struct");
+        free(snapshot);
         exit(1);
         return NULL;
     }
@@ -13,42 +17,45 @@ snapshot_t *initialize_snapshots()
     struct snapshot_node_t *snapshot_node = calloc(1, sizeof(struct snapshot_node_t));
     if (!snapshot_node)
     {
-        fprintf(stderr, "Can't reserve enough space for the snapshot struct\n");
+        fprintf(stderr, "Can't reserve enough space for the snapshot struct");
         free(snapshot);
+        free(snapshot_node);
         exit(1);
         return NULL;
     }
+
+    snapshot_node->grid = grid;
+    snapshot_node->grid.stats = calloc(1, grid.x_size * grid.y_size * sizeof(stats_t));
+    memcpy(snapshot_node->grid.stats, grid.stats, grid.x_size * grid.y_size * sizeof(stats_t));
 
     snapshot->head = snapshot_node;
     snapshot->tail = snapshot_node;
     return snapshot;
 }
 
-bool create_snapshot(snapshot_t *linked_list, const grid_t *grid)
+bool create_snapshot(snapshot_t *linked_list, grid_t grid)
 {
-    if (grid == NULL || !check_grid(*grid) || linked_list == NULL)
+    if (!check_grid(grid) ||
+        linked_list == NULL)
         return false;
 
     struct snapshot_node_t *new_snapshot_node = calloc(1, sizeof(struct snapshot_node_t));
     if (!new_snapshot_node)
     {
-        fprintf(stderr, "Can't reserve enough space for the snapshot struct\n");
-        exit(1);
-        return false;
-    }
-
-    new_snapshot_node->grid = create_grid(grid->x_size, grid->y_size);
-    if (!new_snapshot_node->grid)
-    {
-        fprintf(stderr, "Can't reserve enough space for the snapshot struct\n");
-        free(new_snapshot_node);
+        fprintf(stderr, "Can't reserve enough space for the snapshot struct");
         exit(1);
         return false;
     }
 
     // Assinging values to the new snapshot
-    memcpy(new_snapshot_node->grid->stats, grid->stats, grid->x_size * grid->y_size * sizeof(stats_t));
-    memcpy(&new_snapshot_node->grid->stats_const, &grid->stats_const, sizeof(stats_const_t));
+    new_snapshot_node->grid = grid;
+    new_snapshot_node->grid.stats = calloc(1, grid.x_size * grid.y_size * sizeof(stats_t));
+    if (!new_snapshot_node->grid.stats) {
+        fprintf(stderr, "Can't reserve enough space for the snapshot struct");
+        exit(1);
+        return false;
+    }
+    memcpy(new_snapshot_node->grid.stats, grid.stats, grid.x_size * grid.y_size * sizeof(stats_t));
 
     // updating the parent struct
     linked_list->tail->next = new_snapshot_node;
@@ -57,92 +64,66 @@ bool create_snapshot(snapshot_t *linked_list, const grid_t *grid)
     return true;
 }
 
-bool generate_csv(char *path)
+bool generate_csv(const snapshot_t *linked_list, char *path)
 {
-    if (path == NULL)
-    {
-        fprintf(stderr, "Did not recived correct input for generate_csv\n");
+    if (linked_list == NULL)
         return false;
-    }
 
-    printf("A CSV file will be created with todays date\n");
+    FILE *fptr;
 
-    time_t now = time(NULL);
-    struct tm *t = localtime(&now);
-
-    char file_path[CSV_FILE_PATH_PART_FULLSIZE];
-    strcpy(file_path, "simulations/\0");
-    strftime(file_path + CSV_FILE_PATH_PART_DIR, 20, "%Y-%m-%d_%H-%M-%S", t);
-    strcpy(file_path + CSV_FILE_PATH_PART_EXTENSION, ".csv\0");
-
-    printf("The file can be found at: %s\n", file_path);
-
-    FILE *fptr = fopen(file_path, "w");
-    if (!fptr)
+    if (strlen(path) == CSV_FILE_PATH_PART_FULLSIZE - 1 &&
+        strcmp(path + strlen(path) - 4, ".csv") == 0)
     {
-        fprintf(stderr, "Could not create the CSV file\n");
-        return false;
+        fptr = fopen(path, "w");
+        if (!fptr)
+        {
+            return false;
+        }
     }
-    fprintf(fptr, "day, cell, susceptible, infectious, recovered, R_t, recovery_rate, transmission_rate, immunity_wane, duration\n");
-    fclose(fptr);
-
-    strcpy(path, file_path);
-    return true;
-}
-
-bool create_record_csv(const snapshot_t *linked_list, const char *path)
-{
-    if (linked_list == NULL || path == NULL)
+    else
     {
-        fprintf(stderr, "Did not recived correct input for create_record_csv\n");
-        return false;
+        printf("A CSV file will be created with todays date\n");
+
+        time_t now = time(NULL);
+        struct tm *t = localtime(&now);
+
+        char file_path[CSV_FILE_PATH_PART_FULLSIZE] = "simulations/";
+        strftime(file_path + CSV_FILE_PATH_PART_DIR, 20, "%Y-%m-%d_%H-%M-%S", t);
+        strcat(file_path + CSV_FILE_PATH_PART_EXTENSION, ".csv\0");
+
+        if (path)
+            memcpy(path, file_path, CSV_FILE_PATH_PART_FULLSIZE);
+        printf("The file can be found at: %s\n", file_path);
+
+        fptr = fopen(file_path, "w");
+        if (!fptr)
+        {
+            return false;
+        }
     }
 
-    if (linked_list->head->next == NULL)
-    {
-        fprintf(stderr, "Recived empty snapshots as input for create_record_csv\n");
-    }
-
-    if (strlen(path) < 5 || strcmp(path + strlen(path) - 4, ".csv") != 0)
-    {
-        fprintf(stderr, "Illigal name\n");
-        return false;
-    }
-
-    FILE *fptr = fopen(path, "a");
-    if (!fptr)
-    {
-        fprintf(stderr, "Could not open the CSV file\n");
-        return false;
-    }
-
-    if (setvbuf(fptr, NULL, _IOFBF, 1024 * 1024) != 0)
-    {
-        fprintf(stderr, "Could not reserve a file buffer of 1 mb, fallback on default buffer\n");
-    }
+    const struct snapshot_node_t *temp_snapshot_node_ptr = linked_list->head;
+    fprintf(fptr, "day, cell, susceptible, infectious, recovered, recovery_rate, transmission_rate, immunity_wane, duration, R_t\n");
 
     int day = 0;
-    char const_stats[512] = "\0";
-    const struct snapshot_node_t *temp_snapshot_node_ptr = linked_list->head->next;
     for (; temp_snapshot_node_ptr != NULL; ++day)
     {
-        snprintf(const_stats, sizeof(const_stats), "%.15lf, %.15lf, %.15lf, %d",
-                 temp_snapshot_node_ptr->grid->stats_const.recovery_rate,     // =1/duration \gamma
-                 temp_snapshot_node_ptr->grid->stats_const.transmission_rate, // \beta
-                 temp_snapshot_node_ptr->grid->stats_const.immunity_wane,     // how long does immunity last \xi
-                 temp_snapshot_node_ptr->grid->stats_const.duration);
-
-        for (long long j = (long long)temp_snapshot_node_ptr->grid->x_size * temp_snapshot_node_ptr->grid->y_size - 1;
-             j >= 0; --j)
+        for (long long j = temp_snapshot_node_ptr->grid.x_size * temp_snapshot_node_ptr->grid.y_size -1; j >= 0; --j)
         {
-            fprintf(fptr, "%d, %lld, %.15lf, %.15lf, %.15lf, %.15lf, %s\n",
+
+            fprintf(fptr, "%d, %lld, %.15lf, %.15lf, %.15lf, %.15lf, %.15lf, %.15lf, %d, %.15lf\n",
                     day, // day
                     j,
-                    temp_snapshot_node_ptr->grid->stats[j].infectious,  // totals
-                    temp_snapshot_node_ptr->grid->stats[j].recovered,   // totals
-                    temp_snapshot_node_ptr->grid->stats[j].susceptible, //
-                    temp_snapshot_node_ptr->grid->stats[j].R_t,
-                    const_stats);
+                    temp_snapshot_node_ptr->grid.stats[j].susceptible,          //
+                    temp_snapshot_node_ptr->grid.stats[j].infectious,           // totals
+                    temp_snapshot_node_ptr->grid.stats[j].recovered,            // totals
+                                                                                //
+                    temp_snapshot_node_ptr->grid.stats_const.recovery_rate,     // =1/duration \gamma
+                    temp_snapshot_node_ptr->grid.stats_const.transmission_rate, // \beta
+                    temp_snapshot_node_ptr->grid.stats_const.immunity_wane,     // how long does immunity last \xi
+                                                                                //
+                    temp_snapshot_node_ptr->grid.stats_const.duration,          // const how many days a person is sick
+                    temp_snapshot_node_ptr->grid.stats[j].R_t);
         }
         temp_snapshot_node_ptr = temp_snapshot_node_ptr->next;
     }
@@ -152,56 +133,28 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path)
     return true;
 }
 
-bool empty_snapshots(snapshot_t *linked_list)
-{
-    if (linked_list == NULL || linked_list->head == NULL)
-        return false;
-
-    if (linked_list->head->next == NULL || linked_list->head == linked_list->tail)
-    {
-        fprintf(stderr, "Recived empty snapshots as input for empty_snapshots\n");
-        return true;
-    }
-
-    struct snapshot_node_t *temp_snapshot_head_ptr = linked_list->head->next;
-    struct snapshot_node_t *temp_snapshot_node_next_ptr = NULL;
-
-    while (temp_snapshot_head_ptr != NULL)
-    {
-        temp_snapshot_node_next_ptr = temp_snapshot_head_ptr->next;
-        free_grid(temp_snapshot_head_ptr->grid);
-        free(temp_snapshot_head_ptr);
-        temp_snapshot_head_ptr = temp_snapshot_node_next_ptr;
-    }
-
-    linked_list->head->next = NULL;
-    linked_list->tail = linked_list->head;
-
-    return true;
-}
-
 bool free_snapshots(snapshot_t *linked_list)
 {
     if (linked_list == NULL)
         return false;
 
-    if (empty_snapshots(linked_list) == false)
-    {
-        fprintf(stderr, "failed to free snapshots\n");
-        return false;
-    }
+    struct snapshot_node_t *temp_snapshot_node_ptr = linked_list->head;
 
-    free(linked_list->head);
-    free(linked_list);
+    while (temp_snapshot_node_ptr != NULL)
+    {
+        temp_snapshot_node_ptr = linked_list->head->next;
+        free(linked_list->head);
+        linked_list->head = temp_snapshot_node_ptr;
+    }
 
     return true;
 }
 
 bool check_snapshot(snapshot_t linked_list)
 {
-    if (!linked_list.tail || linked_list.tail->grid || !check_grid(*linked_list.tail->grid))
+    if (check_grid(linked_list.tail->grid))
     {
-        return false;
+        return true;
     }
-    return true;
+    return false;
 }
