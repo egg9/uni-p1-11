@@ -6,6 +6,7 @@ snapshot_t *initialize_snapshots()
     if (!snapshot)
     {
         fprintf(stderr, "Can't reserve enough space for the snapshot struct\n");
+        free(snapshot);
         exit(1);
         return NULL;
     }
@@ -15,6 +16,7 @@ snapshot_t *initialize_snapshots()
     {
         fprintf(stderr, "Can't reserve enough space for the snapshot struct\n");
         free(snapshot);
+        free(snapshot_node);
         exit(1);
         return NULL;
     }
