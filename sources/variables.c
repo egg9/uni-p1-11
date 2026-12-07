@@ -30,7 +30,7 @@ stats_t *create_stats(const stats_t src)
     stats_t *ret = calloc(1, sizeof(stats_t));
     if (!ret)
     {
-        fprintf(stderr, "Can't reserve enough space for the stats struct");
+        fprintf(stderr, "Can't reserve enough space for the stats struct\n");
         exit(1);
         return NULL;
     }
@@ -48,7 +48,7 @@ stats_const_t *create_stats_const(const stats_const_t src)
     stats_const_t *ret = calloc(1, sizeof(stats_const_t));
     if (!ret)
     {
-        fprintf(stderr, "Can't reserve enough space for the stats struct");
+        fprintf(stderr, "Can't reserve enough space for the stats struct\n");
         exit(1);
         return NULL;
     }
