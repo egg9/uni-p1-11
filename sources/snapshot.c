@@ -71,9 +71,9 @@ bool generate_csv(char *path)
     struct tm *t = localtime(&now);
 
     char file_path[CSV_FILE_PATH_PART_FULLSIZE];
-    strcat(file_path, "simulations/");
+    strcpy(file_path, "simulations/\0");
     strftime(file_path + CSV_FILE_PATH_PART_DIR, 20, "%Y-%m-%d_%H-%M-%S", t);
-    strcat(file_path + CSV_FILE_PATH_PART_EXTENSION, ".csv\0");
+    strcpy(file_path + CSV_FILE_PATH_PART_EXTENSION, ".csv\0");
 
     printf("The file can be found at: %s\n", file_path);
 
