@@ -6,8 +6,6 @@ snapshot_t *initialize_snapshots()
     if (!snapshot)
     {
         fprintf(stderr, "Can't reserve enough space for the snapshot struct\n");
-        free(snapshot);
-        exit(1);
         return NULL;
     }
 
@@ -16,8 +14,6 @@ snapshot_t *initialize_snapshots()
     {
         fprintf(stderr, "Can't reserve enough space for the snapshot struct\n");
         free(snapshot);
-        free(snapshot_node);
-        exit(1);
         return NULL;
     }
 
@@ -35,7 +31,6 @@ bool create_snapshot(snapshot_t *linked_list, const grid_t *grid)
     if (!new_snapshot_node)
     {
         fprintf(stderr, "Can't reserve enough space for the snapshot struct\n");
-        exit(1);
         return false;
     }
 
@@ -44,7 +39,6 @@ bool create_snapshot(snapshot_t *linked_list, const grid_t *grid)
     {
         fprintf(stderr, "Can't reserve enough space for the snapshot struct\n");
         free(new_snapshot_node);
-        exit(1);
         return false;
     }
 
