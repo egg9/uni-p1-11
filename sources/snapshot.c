@@ -201,9 +201,10 @@ bool free_snapshots(snapshot_t *linked_list)
 
 bool check_snapshot(snapshot_t linked_list)
 {
-    if (!linked_list.tail || linked_list.tail->grid || !check_grid(*linked_list.tail->grid))
+    if (!linked_list.tail || !linked_list.tail->grid || !check_grid(*linked_list.tail->grid))
     {
         return false;
     }
+
     return true;
 }
