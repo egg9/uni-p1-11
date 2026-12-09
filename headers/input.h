@@ -3,6 +3,7 @@
 
 #include <stdio.h> // Fjern i fremtiden fordi main.c alligevel har dette library inkluderet
 #include "variables.h" // Overvej om denne også skal fjernes hvis main alligevel har dette library
+#include "utils.h"
 
 bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const);
 

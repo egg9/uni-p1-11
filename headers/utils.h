@@ -5,6 +5,7 @@
 #include <limits.h>
 #include <math.h>
 
+
 /**
  * @param
  * buffer, a string buffer containing a number and a terminator
@@ -19,3 +20,5 @@ short str2short(const char *buffer, bool *error);
 char str2char(const char *buffer, bool *error);
 double str2double(const char* buffer, bool *error);
 
+//used to clear the stdin
+void clear_input_line(void);

@@ -38,7 +38,7 @@ int main(void)
             town_stats = (stats_t){0};
             town_stats_const = (stats_const_t){0};
 
-            while ((town = create_grid(input_grid_size(false), input_grid_size(true))) == NULL)
+            while ((town = create_grid(input_grid_size_x(), input_grid_size_y())) == NULL)
             {
                 printf("illegal input, try again\n");
             }

@@ -103,3 +103,10 @@ double str2double(const char *buffer, bool *error)
     *error = false;
     return val;
 }
+
+void clear_input_line(void)
+{
+    int input;
+    while ((input = getchar()) != '\n' && input != EOF)
+        ;
+}

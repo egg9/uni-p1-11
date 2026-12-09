@@ -12,77 +12,94 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
     bool value = true;
     // Input nye værdier på felterne
     printf("Input the value for the size of the susceptible group: \n");
-    do {
-        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+    do
+    {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL)
+        {
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats->susceptible = str2int(buffer, &value);
-        if (value) {
+        if (value)
+        {
             printf("Invalid input, try again");
         }
-    }while (value);
+    } while (value);
 
     printf("\nInput the value of the transmission rate as a decimal number: \n");
-    do {
-        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+    do
+    {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL)
+        {
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats_const->transmission_rate = str2double(buffer, &value);
-        if (value) {
+        if (value)
+        {
             printf("Invalid input, try again");
         }
-    }while (value);
-
+    } while (value);
 
     printf("\nInput the value for the immunity waning time as a whole number \n");
-    do {
-        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+    do
+    {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL)
+        {
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats_const->immunity_wane = str2double(buffer, &value);
-        if (value) {
+        if (value)
+        {
             printf("Invalid input, try again");
         }
-    }while (value);
+    } while (value);
 
     printf("\nInput the value for the duration of the disease in whole days: \n");
-    do {
-        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+    do
+    {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL)
+        {
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats_const->duration = str2int(buffer, &value);
-        if (value) {
+        if (value)
+        {
             printf("Invalid input, try again");
         }
-    }while (value);
+    } while (value);
 
     printf("\nInput the amount of starting infectious: \n");
-    do {
-        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+    do
+    {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL)
+        {
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats->infectious = str2int(buffer, &value);
-        if (value) {
+        if (value)
+        {
             printf("Invalid input, try again");
         }
-    }while (value);
+    } while (value);
 
     printf("\nInput the travel rate: \n");
-    do {
-        if (fgets(buffer, sizeof buffer, stdin) == NULL) {
+    do
+    {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL)
+        {
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats_const->travel_rate = str2double(buffer, &value);
-        if (value) {
+        if (value)
+        {
             printf("Invalid input, try again");
         }
-    }while (value);
+    } while (value);
 
     if (day_one_stats->infectious < 0)
     {
@@ -96,21 +113,28 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
     return true; // Returnér den nye struct
 }
 
-int input_grid_size(bool x_or_y)
+int input_grid_size_x()
 {
-    int inp = 0;
+    char inp[10];
+    bool error;
 
-    if (x_or_y)
-    {
-        printf("How wide should the city be: ");
-    }
-    else
-    {
-        printf("How high should the city be: ");
-    }
+    printf("How wide should the city be: ");
+    scanf("%10s", &inp);
+    clear_input_line();
 
-    scanf("%d", &inp);
-    return inp;
+    return str2int(inp, &error); // Zero will be a non-valid value, so no need to check for error
+}
+
+int input_grid_size_y()
+{
+    char inp[10];
+    bool error;
+
+    printf("How high should the city be: ");
+    scanf("%10s", &inp);
+    clear_input_line();
+
+    return str2int(inp, &error); // Zero will be a non-valid value, so no need to check for error
 }
 
 bool load_config(const char *path, int *x_size, int *y_size, stats_t *stats, stats_const_t *stats_const)

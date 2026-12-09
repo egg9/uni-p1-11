@@ -1,6 +1,5 @@
 #include "menu.h"
-#include "python_call.h"
-#include "calculations.h"
+
 
 void print_menu(void)
 {
@@ -129,11 +128,4 @@ int check_int(const char *prompt)
         printf("Invalid input, please type a whole number\n");
         clear_input_line();
     }
-}
-
-void clear_input_line(void)
-{
-    int input;
-    while ((input = getchar()) != '\n' && input != EOF)
-        ;
 }
