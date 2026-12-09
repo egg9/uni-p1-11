@@ -122,11 +122,12 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path)
     const struct snapshot_node_t *temp_snapshot_node_ptr = linked_list->head->next;
     for (; temp_snapshot_node_ptr != NULL; ++day)
     {
-        snprintf(const_stats, sizeof(const_stats), "%.15lf, %.15lf, %.15lf, %d",
+        snprintf(const_stats, sizeof(const_stats), "%.15lf, %.15lf, %.15lf, %d, %d",
                  temp_snapshot_node_ptr->grid->stats_const.recovery_rate,     // =1/duration \gamma
                  temp_snapshot_node_ptr->grid->stats_const.transmission_rate, // \beta
                  temp_snapshot_node_ptr->grid->stats_const.immunity_wane,     // how long does immunity last \xi
-                 temp_snapshot_node_ptr->grid->stats_const.duration);
+                 temp_snapshot_node_ptr->grid->stats_const.duration,
+                 temp_snapshot_node_ptr->grid->stats_const.ICU_beds_capacity);
 
         for (long long j = (long long)temp_snapshot_node_ptr->grid->x_size * temp_snapshot_node_ptr->grid->y_size - 1;
              j >= 0; --j)
@@ -137,8 +138,7 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path)
                     temp_snapshot_node_ptr->grid->stats[j].infectious,  // totals
                     temp_snapshot_node_ptr->grid->stats[j].recovered,   // totals
                     temp_snapshot_node_ptr->grid->stats[j].susceptible, //
-                    temp_snapshot_node_ptr->grid->stats[j].R_t,
-                    const_stats);
+                    temp_snapshot_node_ptr->grid->stats[j].R_t, const_stats);
         }
         temp_snapshot_node_ptr = temp_snapshot_node_ptr->next;
     }

@@ -33,11 +33,13 @@ class Plot():
     
         self.axd["r_t"].set_title("R\u209c")
         self.axd["r_t"].set_xlabel("Days")
+        self.axd["r_t"].set_ylabel("Average infected")
         self.axd["r_t"].plot([], [], color = 'b', label = "R\u209c")
 
-        #self.axd["icu"].set_title("rates")
-        #self.axd["icu"].set_xlabel("Days")
-        #self.axd["icu"].plot([], [], color = 'b', label = "susceptible")
+        self.axd["icu"].set_title("rates")
+        self.axd["icu"].set_xlabel("Days")
+        self.axd["icu"].set_ylabel("Beds")
+        self.axd["icu"].plot([], [], color = 'b', label = "susceptible")
 
 if len(sys.argv) < 2:
     exit(0)

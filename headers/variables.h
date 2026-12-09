@@ -32,6 +32,7 @@ typedef struct
 
     int duration; // const how many days a person is sick
     double travel_rate;
+    int ICU_beds_capacity;
 } stats_const_t;
 
 // Use to set all the variables of stats 
