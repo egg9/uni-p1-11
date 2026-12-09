@@ -6,4 +6,5 @@ transmission_rate 0.3
 immunity_wane 365
 duration 7
 travel_rate 0.01
-ICU beds 300
+ICU_beds 300
+ICU_cases_rate 0.02

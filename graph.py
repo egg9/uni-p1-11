@@ -19,9 +19,9 @@ class Plot():
         self.axd["stat_graph"].set_title("Average across the town")
         self.axd["stat_graph"].set_xlabel("Days")
         self.axd["stat_graph"].set_ylabel("Population")
-        self.axd["stat_graph"].plot([], [], color = 'r', label = "susceptible")
-        self.axd["stat_graph"].plot([], [], color = 'g', label = "infectious")
-        self.axd["stat_graph"].plot([], [], color = 'b', label = "recovered")
+        self.axd["stat_graph"].plot([], [], color = 'b', label = "susceptible")
+        self.axd["stat_graph"].plot([], [], color = 'r', label = "infectious")
+        self.axd["stat_graph"].plot([], [], color = 'g', label = "recovered")
 
         if main_plot:
             self.axd["heatmap"].set_title("Heathy% per cell")
@@ -36,10 +36,11 @@ class Plot():
         self.axd["r_t"].set_ylabel("Average infected")
         self.axd["r_t"].plot([], [], color = 'b', label = "R\u209c")
 
-        self.axd["icu"].set_title("rates")
+        self.axd["icu"].set_title("ICU")
         self.axd["icu"].set_xlabel("Days")
         self.axd["icu"].set_ylabel("Beds")
-        self.axd["icu"].plot([], [], color = 'b', label = "susceptible")
+        self.axd["icu"].plot([], [], color = 'g', label = "beds")
+        self.axd["icu"].plot([], [], color = 'r', label = "cases")
 
 if len(sys.argv) < 2:
     exit(0)
@@ -73,7 +74,7 @@ def read_csv():
         for key in cell_to_graph.keys():
             cell_to_graph[key].memory = dict( [(fields[index], [0.0]) for index in range(2, len(fields))] )
 
-        cell_to_graph["-1"].memory["heatmap"] = []
+        
 
 
         #reading
@@ -83,25 +84,40 @@ def read_csv():
             day_buffer = [file.readline().lower().strip().split(", ")]
             if day_buffer == [['']]:
                 break
+
             for cell in range( int(day_buffer[0][1]) ):
                 day_buffer.append( file.readline().lower().strip().split(", ") )
+            
+            cell_to_graph["-1"].memory["heatmap"] = [0.0]*(int(day_buffer[0][1])+1)
 
             #assign variables
             sums = dict( zip(fields[2:], [0.0] * (len(fields)-2)))
             for cell in day_buffer:
-                cell_to_graph["-1"].memory["heatmap"][int(cell[1])]
                 for field, value in zip(fields[2:], cell[2:]):
                     value = float(value)
-                    if (cell_to_graph.get(cell[1]) != None):
-                        cell_to_graph[cell[1]].memory[field].append( value )
-                    if (field == "susceptible" or "recovered"):
-                        cell_to_graph["-1"].memory["heatmap"][int(cell[1])] += value
+                    
+                    if (cell_to_graph.get(cell[fields.index("cell")]) != None):
+                        cell_to_graph[cell[fields.index("cell")]].memory[field].append( value )
 
                     sums[field] += value
 
             #assign of averages
             for key in sums:
-                cell_to_graph["-1"].memory[key].append( sums[key] / len(day_buffer) )
+                cell_to_graph["-1"].memory[key].append( sums[key] )#/ len(day_buffer) )
+
+            for cell in day_buffer:
+                infectious = float(cell[fields.index("infectious")])
+
+                if infectious == 0:
+                    cell_to_graph["-1"].memory["heatmap"][int(cell[fields.index("cell")])] = 0
+
+                else:
+                    cell_to_graph["-1"].memory["heatmap"][int(cell[fields.index("cell")])] = (
+                        float(cell[fields.index("susceptible")]) + 
+                        infectious + 
+                        float(cell[fields.index("recovered")])) / infectious
+
+            
 
 
 
@@ -163,7 +179,7 @@ while (True):
 
 
     #Update the plots
-    x_axis = list(range(len(cell_to_graph["-1"].memory["susceptible"][:-1])))
+    x_axis = list(range(len(cell_to_graph["-1"].memory["susceptible"][1:])))
 
     for key in cell_to_graph.keys():
         if not plt.fignum_exists(cell_to_graph[key].fig.number):
@@ -174,9 +190,9 @@ while (True):
         
 
         graphs = dict( [(x.get_label(), x ) for x in plot.axd["stat_graph"].get_lines()] )
-        graphs["susceptible"].set_data(x_axis, plot.memory["susceptible"][:-1])
-        graphs["infectious"].set_data(x_axis, plot.memory["infectious"][:-1])
-        graphs["recovered"].set_data(x_axis, plot.memory["recovered"][:-1])
+        graphs["susceptible"].set_data(x_axis, plot.memory["susceptible"][1:])
+        graphs["infectious"].set_data(x_axis, plot.memory["infectious"][1:])
+        graphs["recovered"].set_data(x_axis, plot.memory["recovered"][1:])
         plot.axd["stat_graph"].relim()
         plot.axd["stat_graph"].autoscale_view()
         
@@ -184,15 +200,19 @@ while (True):
             pass
             #plot.axd["heatmap"].plot(x_axes, plot.memory["susceptible"], color = 'b', label = "susceptible")
     
-        plot.axd["rates"].get_lines()[0].set_data(x_axis, plot.memory["recovery_rate"][:-1])
+        plot.axd["rates"].get_lines()[0].set_data(x_axis, plot.memory["recovery_rate"][1:])
         plot.axd["rates"].relim()
         plot.axd["rates"].autoscale_view()
     
-        plot.axd["r_t"].get_lines()[0].set_data(x_axis, plot.memory["r_t"][:-1])
+        plot.axd["r_t"].get_lines()[0].set_data(x_axis, plot.memory["r_t"][1:])
         plot.axd["r_t"].relim()
         plot.axd["r_t"].autoscale_view()
 
-        #plot.axd["icu"].get_lines()[0].set_data(x_axis, plot.memory["icu"])
+        graphs = dict( [(x.get_label(), x ) for x in plot.axd["icu"].get_lines()] )
+        graphs["beds"].set_data(x_axis, plot.memory["icu_beds"][1:])
+        graphs["cases"].set_data(x_axis, [ plot.memory["infectious"][1:][index] * plot.memory["icu_cases"][1:][index] for index in range(len(x_axis))])
+        plot.axd["icu"].relim()
+        plot.axd["icu"].autoscale_view()
 
 
     #Show plots

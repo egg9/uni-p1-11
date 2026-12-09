@@ -17,6 +17,8 @@ bool check_stats_const(const stats_const_t src){
     if (src.transmission_rate < 0)   return false;
     if (src.immunity_wane < 1)       return false;
     if (src.duration < 1)            return false;
+    if (src.ICU_beds_capacity < 0)   return false;
+    if (src.ICU_cases < 0)           return false;
     // clang-format on
     return true;
 }
@@ -80,6 +82,8 @@ bool update_stats_const(stats_const_t *dst, const stats_const_t src)
     if (src.transmission_rate != EMPTY)  dst->transmission_rate = src.transmission_rate;
     if (src.immunity_wane != EMPTY)      dst->immunity_wane = src.immunity_wane;
     if (src.duration != EMPTY)           dst->duration = src.duration;
+    if (src.ICU_beds_capacity != EMPTY)  dst->ICU_beds_capacity = src.ICU_beds_capacity;
+    if (src.ICU_cases != EMPTY)          dst->ICU_cases = src.ICU_cases;
     // clang-format on
 
     return true;
@@ -101,6 +105,8 @@ void zero_stats_const(stats_const_t *dst, const stats_const_t src)
     if (src.transmission_rate == OVERRIDE)  dst->transmission_rate = 0;
     if (src.immunity_wane == OVERRIDE)      dst->immunity_wane = 0;
     if (src.duration == OVERRIDE)           dst->duration = 0;
+    if (src.ICU_beds_capacity == OVERRIDE)  dst->ICU_beds_capacity = 0;
+    if (src.ICU_cases == OVERRIDE)          dst->ICU_cases = 0;
     // clang-format on
 }
 
