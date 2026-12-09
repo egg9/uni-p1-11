@@ -16,22 +16,27 @@ class Plot():
         self.axd = mosaic[1]
         self.memory = memory
 
-        
+        self.axd["stat_graph"].set_title("Average across the town")
+        self.axd["stat_graph"].set_xlabel("Days")
+        self.axd["stat_graph"].set_ylabel("Population")
         self.axd["stat_graph"].plot([], [], color = 'r', label = "susceptible")
         self.axd["stat_graph"].plot([], [], color = 'g', label = "infectious")
         self.axd["stat_graph"].plot([], [], color = 'b', label = "recovered")
 
         if main_plot:
-            pass
-            #self.axd["heatmap"].plot([], [], color = 'b', label = "susceptible")
+            self.axd["heatmap"].set_title("Heathy% per cell")
+            self.axd["heatmap"].plot([], [], color = 'b', label = "heatmap")
     
         self.axd["rates"].set_title("rates")
+        self.axd["rates"].set_xlabel("Days")
         self.axd["rates"].plot([], [], color = 'b', label = "rates")
     
         self.axd["r_t"].set_title("R\u209c")
-        self.axd["r_t"].plot([], [], color = 'b', label = "\u209c")
+        self.axd["r_t"].set_xlabel("Days")
+        self.axd["r_t"].plot([], [], color = 'b', label = "R\u209c")
 
-        #self.axd["rates"].set_title("rates")
+        #self.axd["icu"].set_title("rates")
+        #self.axd["icu"].set_xlabel("Days")
         #self.axd["icu"].plot([], [], color = 'b', label = "susceptible")
 
 if len(sys.argv) < 2:
@@ -66,6 +71,8 @@ def read_csv():
         for key in cell_to_graph.keys():
             cell_to_graph[key].memory = dict( [(fields[index], [0.0]) for index in range(2, len(fields))] )
 
+        cell_to_graph["-1"].memory["heatmap"] = []
+
 
         #reading
         while True:
@@ -80,10 +87,13 @@ def read_csv():
             #assign variables
             sums = dict( zip(fields[2:], [0.0] * (len(fields)-2)))
             for cell in day_buffer:
+                cell_to_graph["-1"].memory["heatmap"][int(cell[1])]
                 for field, value in zip(fields[2:], cell[2:]):
                     value = float(value)
                     if (cell_to_graph.get(cell[1]) != None):
                         cell_to_graph[cell[1]].memory[field].append( value )
+                    if (field == "susceptible" or "recovered"):
+                        cell_to_graph["-1"].memory["heatmap"][int(cell[1])] += value
 
                     sums[field] += value
 

@@ -20,7 +20,7 @@ typedef struct
     double infectious;  // totals
     double recovered;   // totals
 
-    double R_t; // effetive repreductive number    =recovery_rate
+    double R_t; // effetive repreductive number
 } stats_t;
 
 // per town
