@@ -100,7 +100,7 @@ bool close_graph_connection(void)
 {
     if (graph == NULL)
     {
-        fprintf(stderr, "Non connection to the graphing script has been already established\n");
+        fprintf(stderr, "No connection to the graphing script, has already been established\n");
         return false;
     }
 
@@ -117,7 +117,7 @@ bool open_graph_cell(long long cell)
 {
     if (graph == NULL)
     {
-        fprintf(stderr, "Non connection to the graphing script has been already established\n");
+        fprintf(stderr, "No connection to the graphing script, has already been established\n");
         return false;
     }
     if (cell < -1)

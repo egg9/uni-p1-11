@@ -79,7 +79,7 @@ bool generate_csv(char *path)
         fprintf(stderr, "Could not create the CSV file\n");
         return false;
     }
-    fprintf(fptr, "day, cell, susceptible, infectious, recovered, R_t, recovery_rate, transmission_rate, immunity_wane, duration, icu_beds, icu_cases\n");
+    fprintf(fptr, "day, cell, susceptible, infectious, recovered, R_t, recovery_rate, transmission_rate, immunity_wane, duration, icu_beds, icu_cases, travel_rate\n");
     fclose(fptr);
 
     strcpy(path, file_path);
@@ -122,13 +122,14 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path)
     const struct snapshot_node_t *temp_snapshot_node_ptr = linked_list->head->next;
     for (; temp_snapshot_node_ptr != NULL; ++day)
     {
-        snprintf(const_stats, sizeof(const_stats), "%.15lf, %.15lf, %.15lf, %d, %d, %.15lf",
+        snprintf(const_stats, sizeof(const_stats), "%.15lf, %.15lf, %.15lf, %d, %d, %.15lf, %.15lf",
                  temp_snapshot_node_ptr->grid->stats_const.recovery_rate,     // =1/duration \gamma
                  temp_snapshot_node_ptr->grid->stats_const.transmission_rate, // \beta
                  temp_snapshot_node_ptr->grid->stats_const.immunity_wane,     // how long does immunity last \xi
                  temp_snapshot_node_ptr->grid->stats_const.duration,
                  temp_snapshot_node_ptr->grid->stats_const.ICU_beds_capacity,
-                 temp_snapshot_node_ptr->grid->stats_const.ICU_cases);
+                 temp_snapshot_node_ptr->grid->stats_const.ICU_cases,
+                 temp_snapshot_node_ptr->grid->stats_const.travel_rate);
 
         for (long long j = (long long)temp_snapshot_node_ptr->grid->x_size * temp_snapshot_node_ptr->grid->y_size - 1;
              j >= 0; --j)
