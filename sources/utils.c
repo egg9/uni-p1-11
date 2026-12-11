@@ -35,7 +35,6 @@ long str2long(const char *buffer, bool *error)
         return 0;
     }
 
-    *error = false;
     return val;
 }
 
@@ -49,7 +48,6 @@ int str2int(const char *buffer, bool *error)
         return 0;
     }
 
-    *error = false;
     return val;
 }
 
@@ -63,7 +61,6 @@ short str2short(const char *buffer, bool *error)
         return 0;
     }
 
-    *error = false;
     return val;
 }
 
@@ -77,7 +74,6 @@ char str2char(const char *buffer, bool *error)
         return 0;
     }
 
-    *error = false;
     return val;
 }
 
@@ -94,7 +90,7 @@ double str2double(const char *buffer, bool *error)
     const double val = strtod(buffer, &end);
     *error = (errno == ERANGE);
 
-    if (*error || end == buffer || *end != '\0')
+    if (*error || end == buffer || *end != '\0' || !isfinite(val))
     {
         *error = true;
         return 0;

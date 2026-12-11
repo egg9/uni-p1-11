@@ -153,13 +153,6 @@ int main(void)
 
             break;
 
-        case MENU_SAVE_CSV:
-            if (!create_record_csv(town_snapshots, csv_file_path))
-            {
-                printf("Could not save the CSV file\n");
-            }
-            break;
-
         case MENU_EXIT:
             running = false;
             close_graph_connection();
