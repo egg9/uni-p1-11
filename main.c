@@ -105,7 +105,52 @@ int main(void)
             break;
 
         case MENU_SELECT_CELL:
-            printf("Selecting a cell in the grid is not implemented yet\n");
+            printf("Selecting a cell in the grid to zoom in on [x \\n y]: \n");
+
+            char inp[10];
+            bool error = false;
+
+            int x = 0;
+            do
+            {
+                scanf("%10s", &inp);
+                clear_input_line();
+
+                if (error == true)
+                {
+                    fprintf(stderr, "Illigal input, try again\n");
+                }
+                else
+                {
+                    x = str2int(inp, &error);
+                    break;
+                }
+            } while (true);
+
+            int y = 0;
+            do
+            {
+                scanf("%10s", &inp);
+                clear_input_line();
+
+                if (error == true)
+                {
+                    fprintf(stderr, "Illigal input, try again\n");
+                }
+                else
+                {
+                    y = str2int(inp, &error);
+                    break;
+                }
+            } while (true);
+
+            if (x < town->x_size && y < town->y_size)
+            {
+                open_graph_cell((long long)y * town->x_size + x);
+                break;
+            }
+            fprintf(stderr, "Cell does not exits\n");
+
             break;
 
         case MENU_SAVE_CSV:

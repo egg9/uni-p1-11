@@ -1,6 +1,6 @@
-x_size 3
-y_size 3
-susceptible 1000000
+x_size 15
+y_size 15
+susceptible 10000
 infectious 1
 transmission_rate 0.3
 immunity_wane 365

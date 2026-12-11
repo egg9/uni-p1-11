@@ -121,7 +121,10 @@ def read_csv():
 
             #assign of averages
             for key in sums:
-                cell_to_graph["-1"].memory[key].append( sums[key] )#/ len(day_buffer) )
+                if (key == "susceptible" or key == "recovered" or key == "infectious"):
+                    cell_to_graph["-1"].memory[key].append( sums[key] )
+                else:                
+                    cell_to_graph["-1"].memory[key].append( sums[key] / len(day_buffer) )
 
             for cell in day_buffer:
                 latest_infectious[int(cell[1])] = float(cell[3])
@@ -146,6 +149,11 @@ readin_thread.start()
 plt.ion()
 #Main loop
 while (True):
+
+    figure = cell_to_graph["-1"].fig
+    if not plt.fignum_exists(figure.number):
+        plt.close('all')
+        exit(0)
 
     #Interpreting the commands
     command = []
@@ -220,7 +228,7 @@ while (True):
             #plot.axd["heatmap"].plot(x_axes, plot.memory["susceptible"], color = 'b', label = "susceptible")
     
         for line in plot.axd["rates"].get_lines():
-            line.set_data(x_axis, plot.memory[line.get_label()][1:])
+            line.set_data(x_axis, plot.memory[ str(line.get_label()) ][1:])
         plot.axd["rates"].relim()
         plot.axd["rates"].autoscale_view()
     
@@ -230,7 +238,7 @@ while (True):
 
         graphs = dict( [(x.get_label(), x ) for x in plot.axd["icu"].get_lines()] )
         graphs["beds"].set_data(x_axis, plot.memory["icu_beds"][1:])
-        graphs["cases"].set_data(x_axis, [ plot.memory["infectious"][1:][index] * plot.memory["icu_cases"][1:][index] for index in range(len(x_axis))])
+        graphs["cases"].set_data(x_axis, [ plot.memory["infectious"][1:][index] * plot.memory["icu_cases"][1:][index] for index in x_axis])
         plot.axd["icu"].relim()
         plot.axd["icu"].autoscale_view()
 

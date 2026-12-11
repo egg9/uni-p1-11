@@ -126,11 +126,12 @@ bool open_graph_cell(long long cell)
         return false;
     }
 
-    if (array_locate(graphs, cell, graphs[0]) != 1)
+    if (array_locate(graphs, cell, graphs[0]) != -1)
     {
         fprintf(stderr, "Cell %lld is already opened\n", cell);
         return false;
     }
+
 
     long long *temp_ptr = (long long *)realloc(graphs, (graphs[0] + 1) * sizeof(long long));
     if (temp_ptr == NULL)

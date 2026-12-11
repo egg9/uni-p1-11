@@ -6,7 +6,7 @@ void print_menu(void)
     printf("\n----- Menu -----\n");
     printf("%d. Skip ahead a number of days\n", MENU_SKIP_DAYS);
     printf("%d. Add a restriction\n", MENU_ADD_RESTRICTION);
-    printf("%d. Select a cell in the grid (x, y) [not implemented]\n", MENU_SELECT_CELL);
+    printf("%d. Select a cell in the grid\n", MENU_SELECT_CELL);
     printf("%d. Save CSV file\n", MENU_SAVE_CSV);
     printf("%d. Exit\n", MENU_EXIT);
 }
@@ -20,7 +20,7 @@ void skip_days(snapshot_t *snapshot, const grid_t *town)
         return;
     }
 
-    empty_snapshots(snapshot);
+
     for (int day = 0; day < days; day++)
     {
         double total_susceptible = 0;
