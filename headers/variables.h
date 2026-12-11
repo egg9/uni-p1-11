@@ -28,7 +28,7 @@ typedef struct
 {
     double recovery_rate;     // =1/duration \gamma
     double transmission_rate; // \beta
-    double immunity_wane;     // how long does immunity last \xi
+    int immunity_wane;     // how long does immunity last \xi
 
     int duration; // const how many days a person is sick
     double travel_rate;

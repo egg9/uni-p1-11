@@ -4,15 +4,15 @@
 
 #include "restrictions.h"
 
-live_e state[3] = {inactive, inactive, inactive};
+live_e state[3] = {inactive, inactive, inactive}; //TODO: If the we restart the simulation, trans will presist here
 
 void set_restrictions(grid_t* town, char answer) {
-    if (answer == 'Y' || answer == 'y') {
+    if (answer == 'Y' || answer == 'y') { //TODO: Maybe add one reverse if on top?
         printf("Do you want face masks. Will reduce transmission rate by 14 percent [%s]? [Y/N] \n", state[0] == active ? "active" : "inactive");
         char FM;
         do {
             scanf(" %c", &FM);
-            while (getchar() != '\n');
+            clear_input_line();
             if (toupper(FM) != 'Y' && toupper(FM) != 'N') {
                 printf("Invalid input, try again\n");
             }
@@ -26,13 +26,13 @@ void set_restrictions(grid_t* town, char answer) {
         return;
     }
 
-    if (answer == 'Y' || answer == 'y') {
+    if (answer == 'Y' || answer == 'y') { //TODO: Maybe add one reverse if on top?
         printf("Do you want to close down educational institutions. Will reduce transmission rate by 60 percent [%s]? [Y/N] \n",
                state[1] == active ? "active" : "inactive");
         char EI;
         do {
             scanf(" %c", &EI);
-            while (getchar() != '\n');
+            clear_input_line();
             if (toupper(EI) != 'Y' && toupper(EI) != 'N') {
                 printf("Invalid input, try again\n");
             }
@@ -47,12 +47,12 @@ void set_restrictions(grid_t* town, char answer) {
         return;
     }
 
-    if (answer == 'Y' || answer == 'y') {
-        printf("Do you want to close down public places. Will reduce transmission rate by 70 percent [%s]? [Y/N] \n", state[2] == active ? "active" : "inactive");
+    if (answer == 'Y' || answer == 'y') { //TODO: Maybe add one reverse if on top?
+        printf("Do you want to close down public places. Will reduce transmission rate by 30 percent [%s]? [Y/N] \n", state[2] == active ? "active" : "inactive");
         char PB;
         do {
             scanf(" %c", &PB);
-            while (getchar() != '\n');
+            clear_input_line();
             if (toupper(PB) != 'Y' && toupper(PB) != 'N') {
                 printf("Invalid input, try again\n");
             }

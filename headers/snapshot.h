@@ -10,32 +10,42 @@
 #include <math.h>
 #include <ctype.h>
 #include <time.h>
+#include <errno.h>
+
+#ifdef _WIN32
+    #include <direct.h>
+    #include <windows.h>
+    #define MKDIR(path) _mkdir(path)
+#elif defined __linux__
+    #include <sys/types.h>
+    #define MKDIR(path) mkdir(path, 0755)
+#endif
 
 
 
-
-struct snapshot_node_t {
+struct snapshot_node_t
+{
     grid_t *grid;
     struct snapshot_node_t *next;
 };
 
 typedef struct
 {
-    struct snapshot_node_t * head;
-    struct snapshot_node_t * tail;
+    struct snapshot_node_t *head;
+    struct snapshot_node_t *tail;
 } snapshot_t;
 
-snapshot_t * initialize_snapshots();
-bool create_snapshot(snapshot_t * linked_list, const grid_t *grid);
+snapshot_t *initialize_snapshots();
+bool create_snapshot(snapshot_t *linked_list, const grid_t *grid);
 
 #define CSV_FILE_PATH_PART_DIR 12
 #define CSV_FILE_PATH_PART_EXTENSION 31
 #define CSV_FILE_PATH_PART_FULLSIZE 36
-bool generate_csv(char * path);
-bool create_record_csv(const snapshot_t * linked_list, const char * path);
+bool generate_csv(char *path);
+bool create_record_csv(const snapshot_t *linked_list, const char *path);
 
-bool empty_snapshots(snapshot_t * linked_list);
-bool free_snapshots(snapshot_t * linked_list);
+bool empty_snapshots(snapshot_t *linked_list);
+bool free_snapshots(snapshot_t *linked_list);
 bool check_snapshot(const snapshot_t linked_list);
 
 #endif

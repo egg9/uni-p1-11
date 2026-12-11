@@ -60,8 +60,9 @@ void CalcNextDay(stats_t *town_stats, stats_const_t st_const)
 
     stats_t st  = *town_stats;
     double N = (st.susceptible + st.infectious + st.recovered);
+    N = (N == 0) ? 1 : N; 
     // Udregner stats for næste dag
-    // Indtil nu er matematikken ikke korrekt – funktionen skal bare kunne tilgå de rigtige variabler uden problemer
+    //TODO:// Indtil nu er matematikken ikke korrekt – funktionen skal bare kunne tilgå de rigtige variabler uden problemer
 
     double STEPS_PER_DAY = 15;
 

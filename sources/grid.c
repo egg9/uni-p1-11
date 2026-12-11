@@ -11,16 +11,14 @@ grid_t *create_grid(const int x_size, const int y_size)
     if (!grid)
     {
         fprintf(stderr, "Can't reserve enough space for a grid struct\n");
-        exit(1);
         return NULL;
     }
 
-    grid->stats = calloc(x_size * y_size, sizeof(stats_t));
+    grid->stats = calloc((long long)x_size * y_size, sizeof(stats_t));
     if (!grid->stats)
     {
         fprintf(stderr, "Can't reserve enough space for the grid struct pool\n");
         free(grid);
-        exit(1);
         return NULL;
     }
 
@@ -32,6 +30,9 @@ grid_t *create_grid(const int x_size, const int y_size)
 
 stats_t get_stat_from_grid(grid_t *grid, int x, int y)
 {
+    if (!grid || x >= grid->x_size || y >= grid->y_size) {
+        return (stats_t){};
+    }
     return grid->stats[y * grid->x_size + x];
 }
 
@@ -88,7 +89,7 @@ bool check_grid(const grid_t grid)
     {
         return false;
     }
-    if (grid.x_size < 1 && grid.y_size < 1)
+    if (grid.x_size < 1 || grid.y_size < 1)
     {
         return false;
     }

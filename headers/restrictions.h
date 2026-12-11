@@ -6,6 +6,7 @@
 #include "variables.h"
 #include "grid.h"
 #include <ctype.h>
+#include "utils.h"
 
 typedef enum live
 {

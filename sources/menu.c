@@ -11,7 +11,7 @@ void print_menu(void)
     printf("%d. Exit\n", MENU_EXIT);
 }
 
-void skip_days(snapshot_t *snapshot, const grid_t *town)
+void skip_days(snapshot_t *snapshot, grid_t *town)
 {
     int days = check_int("How many days ahead do you want to skip? ");
     if (days < 1)
@@ -68,6 +68,7 @@ void skip_days(snapshot_t *snapshot, const grid_t *town)
                 }
 
                 double town_population = town->stats[index].susceptible + town->stats[index].infectious + town->stats[index].recovered;
+                town_population = (town_population == 0) ? 1: town_population;
                 double new_infectious = 0;
 
                 if (adjacent_cells > 0)

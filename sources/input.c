@@ -9,7 +9,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
     /*stats_t day_one_stats = (stats_t){};
     stats_const_t day_one_stats_const = (stats_const_t){};*/
     char buffer[64];
-    bool value = true;
+    bool error = true;
     // Input nye værdier på felterne
     printf("Input the value for the size of the susceptible group: \n");
     do
@@ -19,12 +19,12 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
-        day_one_stats->susceptible = str2int(buffer, &value);
-        if (value)
+        day_one_stats->susceptible = str2int(buffer, &error);
+        if (error)
         {
-            printf("Invalid input, try again");
+            printf("Invalid input, try again\n");
         }
-    } while (value);
+    } while (error);
 
     printf("\nInput the value of the transmission rate as a decimal number: \n");
     do
@@ -34,12 +34,12 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
-        day_one_stats_const->transmission_rate = str2double(buffer, &value);
-        if (value)
+        day_one_stats_const->transmission_rate = str2double(buffer, &error);
+        if (error)
         {
-            printf("Invalid input, try again");
+            printf("Invalid input, try again\n");
         }
-    } while (value);
+    } while (error);
 
     printf("\nInput the value for the immunity waning time as a whole number \n");
     do
@@ -49,12 +49,12 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
-        day_one_stats_const->immunity_wane = str2double(buffer, &value);
-        if (value)
+        day_one_stats_const->immunity_wane = str2int(buffer, &error);
+        if (error)
         {
-            printf("Invalid input, try again");
+            printf("Invalid input, try again\n");
         }
-    } while (value);
+    } while (error);
 
     printf("\nInput the value for the duration of the disease in whole days: \n");
     do
@@ -64,12 +64,12 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
-        day_one_stats_const->duration = str2int(buffer, &value);
-        if (value)
+        day_one_stats_const->duration = str2int(buffer, &error);
+        if (error)
         {
-            printf("Invalid input, try again");
+            printf("Invalid input, try again\n");
         }
-    } while (value);
+    } while (error);
 
     printf("\nInput the amount of starting infectious: \n");
     do
@@ -79,12 +79,12 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
-        day_one_stats->infectious = str2int(buffer, &value);
-        if (value)
+        day_one_stats->infectious = str2int(buffer, &error);
+        if (error)
         {
-            printf("Invalid input, try again");
+            printf("Invalid input, try again\n");
         }
-    } while (value);
+    } while (error);
 
     printf("\nInput the travel rate: \n");
     do
@@ -94,16 +94,46 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
-        day_one_stats_const->travel_rate = str2double(buffer, &value);
-        if (value)
+        day_one_stats_const->travel_rate = str2double(buffer, &error);
+        if (error)
         {
-            printf("Invalid input, try again");
+            printf("Invalid input, try again\n");
         }
-    } while (value);
+    } while (error);
+
+    printf("\nInput the ICU capacity: \n");
+    do
+    {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL)
+        {
+            return false;
+        }
+        buffer[strcspn(buffer, "\n")] = '\0';
+        day_one_stats_const->ICU_beds_capacity = str2double(buffer, &error);
+        if (error)
+        {
+            printf("Invalid input, try again\n");
+        }
+    } while (error);
+
+    printf("\nInput the rate of which cases become ICU critical [0.0 - 1.0]: \n");
+    do
+    {
+        if (fgets(buffer, sizeof buffer, stdin) == NULL)
+        {
+            return false;
+        }
+        buffer[strcspn(buffer, "\n")] = '\0';
+        day_one_stats_const->ICU_cases = str2double(buffer, &error);
+        if (error)
+        {
+            printf("Invalid input, try again\n");
+        }
+    } while (error);
 
     if (day_one_stats->infectious < 0)
     {
-        printf("infectious cant be less then 0, infectious set to 1");
+        printf("infectious cant be less then 0, infectious set to 1\n");
         day_one_stats->infectious = 1;
     }
 
@@ -115,11 +145,11 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
 
 int input_grid_size_x()
 {
-    char inp[10];
+    char inp[11];
     bool error;
 
     printf("How wide should the city be: ");
-    scanf("%10s", &inp);
+    scanf("%10s", inp);
     clear_input_line();
 
     return str2int(inp, &error); // Zero will be a non-valid value, so no need to check for error
@@ -127,11 +157,11 @@ int input_grid_size_x()
 
 int input_grid_size_y()
 {
-    char inp[10];
+    char inp[11];
     bool error;
 
     printf("How high should the city be: ");
-    scanf("%10s", &inp);
+    scanf("%10s", inp);
     clear_input_line();
 
     return str2int(inp, &error); // Zero will be a non-valid value, so no need to check for error
@@ -152,6 +182,11 @@ bool load_config(const char *path, int *x_size, int *y_size, stats_t *stats, sta
                              &stats_const->transmission_rate, &stats_const->immunity_wane,
                              &stats_const->duration, &stats_const->travel_rate, &stats_const->ICU_beds_capacity, &stats_const->ICU_cases);
     fclose(file);
+
+    if (!check_stats(*stats) || !check_stats_const(*stats_const)) {
+        fprintf(stderr, "Config invalid\n");
+        return false;
+    }
 
     return values_read == 10;
 }

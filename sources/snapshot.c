@@ -1,5 +1,34 @@
 #include "snapshot.h"
 
+static bool is_directory(const char *path)
+{
+#ifdef _WIN32
+    DWORD attribs = GetFileAttributesA(path);
+    return (attribs != INVALID_FILE_ATTRIBUTES && (attribs & FILE_ATTRIBUTE_DIRECTORY));
+#else
+    struct stat info;
+    return (stat(path, &info) == 0 && S_ISDIR(info.st_mode));
+#endif
+}
+
+// Makes sure that this path ends with an directory, either through creating the dir or finding it
+// Can return false if the dir could not be found or created
+static bool ensure_directory(const char *path)
+{
+    if (MKDIR(path) == 0)
+    {
+        return true; // Dir created
+    }
+
+    // Checks if a thing exits and then if this is an dir
+    if (errno == EEXIST)
+    {
+        return is_directory(path);
+    }
+
+    return false; // Failed due to permission denied or something else
+}
+
 snapshot_t *initialize_snapshots()
 {
     snapshot_t *snapshot = calloc(1, sizeof(snapshot_t));
@@ -73,6 +102,15 @@ bool generate_csv(char *path)
 
     printf("The file can be found at: %s\n", file_path);
 
+    /*char absolute_path[1024] = "\0";
+    if (getcwd(absolute_path, 1024) == NULL) {
+        fprintf(stderr, "Could get the absulute path\n");
+        return false;
+    }*/
+    if ( ensure_directory("/simulations") ) {
+        
+    }
+
     FILE *fptr = fopen(file_path, "w");
     if (!fptr)
     {
@@ -122,7 +160,7 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path)
     const struct snapshot_node_t *temp_snapshot_node_ptr = linked_list->head->next;
     for (; temp_snapshot_node_ptr != NULL; ++day)
     {
-        snprintf(const_stats, sizeof(const_stats), "%.15lf, %.15lf, %.15lf, %d, %d, %.15lf, %.15lf",
+        snprintf(const_stats, sizeof(const_stats), "%.15lf, %.15lf, %d, %d, %d, %.15lf, %.15lf",
                  temp_snapshot_node_ptr->grid->stats_const.recovery_rate,     // =1/duration \gamma
                  temp_snapshot_node_ptr->grid->stats_const.transmission_rate, // \beta
                  temp_snapshot_node_ptr->grid->stats_const.immunity_wane,     // how long does immunity last \xi
@@ -137,9 +175,9 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path)
             fprintf(fptr, "%d, %lld, %.15lf, %.15lf, %.15lf, %.15lf, %s\n",
                     day, // day
                     j,
-                    temp_snapshot_node_ptr->grid->stats[j].susceptible,  // totals
-                    temp_snapshot_node_ptr->grid->stats[j].infectious,   // totals
-                    temp_snapshot_node_ptr->grid->stats[j].recovered, //
+                    temp_snapshot_node_ptr->grid->stats[j].susceptible, // totals
+                    temp_snapshot_node_ptr->grid->stats[j].infectious,  // totals
+                    temp_snapshot_node_ptr->grid->stats[j].recovered,   //
                     temp_snapshot_node_ptr->grid->stats[j].R_t, const_stats);
         }
         temp_snapshot_node_ptr = temp_snapshot_node_ptr->next;

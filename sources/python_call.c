@@ -12,27 +12,13 @@
 
 // The pointer to the script and its stdin
 static FILE *graph = NULL;
-// stores what cells has been opened
-// the first index is the lenght of the list
-static long long *graphs = NULL;
-static char python_command[python_command_size] = "\0";
-
-static int array_locate(const long long *haystack, const long long needle, size_t size)
-{
-    for (int i = 1; i < size; ++i)
-    {
-        if (haystack[i] == needle)
-        {
-            return i;
-        }
-    }
-
-    return -1;
-}
+static char csv_file_path[python_command_size] = "\0";
 
 /**@returns
  * false if the message was not sendt
  * true if the message was sendt
+ * 
+ * Dangerous cuz it can end up calling itself infinitely many times
  * */
 static bool flush_command(void)
 {
@@ -41,7 +27,7 @@ static bool flush_command(void)
         fprintf(stderr, "Lost connection to the graphing script, restoring the connetion\n");
 
         close_graph_connection();
-        open_graph_connection(python_command);
+        open_graph_connection(csv_file_path);
 
         return false;
     }
@@ -56,6 +42,7 @@ bool open_graph_connection(char *csv_file_path)
         return false;
     }
 
+    char python_command[python_command_size];
     FILE *fptr = fopen("python_std.txt", "w");
     if (!fptr)
     {
@@ -75,8 +62,6 @@ bool open_graph_connection(char *csv_file_path)
         return false;
     }
 
-    graphs = (long long *)malloc(sizeof(long long));
-    graphs[0] = 0;
     return true;
 }
 
@@ -100,14 +85,12 @@ bool close_graph_connection(void)
 {
     if (graph == NULL)
     {
-        fprintf(stderr, "No connection to the graphing script, has already been established\n");
+        fprintf(stderr, "No connection to the graphing script, has been established\n");
         return false;
     }
 
     fprintf(graph, "close\n");
     flush_command();
-
-    free(graphs);
 
     pclose(graph);
     return true;
@@ -117,7 +100,7 @@ bool open_graph_cell(long long cell)
 {
     if (graph == NULL)
     {
-        fprintf(stderr, "No connection to the graphing script, has already been established\n");
+        fprintf(stderr, "No connection to the graphing script, has been established\n");
         return false;
     }
     if (cell < -1)
@@ -126,32 +109,11 @@ bool open_graph_cell(long long cell)
         return false;
     }
 
-    if (array_locate(graphs, cell, graphs[0]) != -1)
-    {
-        fprintf(stderr, "Cell %lld is already opened\n", cell);
-        return false;
-    }
-
-
-    long long *temp_ptr = (long long *)realloc(graphs, (graphs[0] + 1) * sizeof(long long));
-    if (temp_ptr == NULL)
-    {
-        fprintf(stderr, "Can not reserve memory in open_graph_cell\n");
-        return false;
-    }
-    else
-    {
-        graphs = temp_ptr;
-    }
-
     fprintf(graph, "open %lld\n", cell);
     if (!flush_command())
     {
         return false;
     }
-
-    graphs[graphs[0]] = cell;
-    ++graphs[0];
 
     return true;
 }
@@ -160,10 +122,10 @@ bool close_graph_cell(long long cell)
 {
     if (graph == NULL)
     {
-        fprintf(stderr, "Non connection to the graphing script has been already established\n");
+        fprintf(stderr, "No connection to the graphing script, has been established\n");
         return false;
     }
-    if (cell < 0)
+    if (cell < -1)
     {
         fprintf(stderr, "close_graph_cell did not receive correct input, expected 'cell' >= 0 got %lld\n", cell);
         return false;
@@ -175,17 +137,5 @@ bool close_graph_cell(long long cell)
         return false;
     }
 
-    int located_index = array_locate(graphs, cell, graphs[0]);
-    if (located_index == -1)
-    {
-        fprintf(stderr, "choosen cell is not open: %lld\n", cell);
-        return false;
-    }
-    else if (located_index != graphs[0])
-    {
-        memmove(graphs + located_index, graphs + located_index + 1, (graphs[0] - located_index) * sizeof(long long));
-    }
-
-    --graphs[0];
     return true;
 }
