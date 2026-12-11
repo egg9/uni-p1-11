@@ -19,7 +19,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
-        day_one_stats->susceptible = str2int(buffer, &error);
+        day_one_stats->susceptible = str2double(buffer, &error);
         if (error)
         {
             printf("Invalid input, try again\n");
@@ -79,7 +79,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
-        day_one_stats->infectious = str2int(buffer, &error);
+        day_one_stats->infectious = str2double(buffer, &error);
         if (error)
         {
             printf("Invalid input, try again\n");
@@ -109,7 +109,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
             return false;
         }
         buffer[strcspn(buffer, "\n")] = '\0';
-        day_one_stats_const->ICU_beds_capacity = str2double(buffer, &error);
+        day_one_stats_const->ICU_beds_capacity = str2int(buffer, &error);
         if (error)
         {
             printf("Invalid input, try again\n");
@@ -176,7 +176,7 @@ bool load_config(const char *path, int *x_size, int *y_size, stats_t *stats, sta
     }
 
     // %*s reads the name and throws it away
-    int values_read = fscanf(file, " %*s %d %*s %d %*s %lf %*s %lf %*s %lf %*s %lf %*s %d %*s %lf %*s %d %*s %lf",
+    int values_read = fscanf(file, " %*s %d %*s %d %*s %lf %*s %lf %*s %lf %*s %d %*s %d %*s %lf %*s %d %*s %lf",
                              x_size, y_size,
                              &stats->susceptible, &stats->infectious,
                              &stats_const->transmission_rate, &stats_const->immunity_wane,

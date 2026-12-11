@@ -15,7 +15,7 @@ bool check_stats(const stats_t src)
 bool check_stats_const(const stats_const_t src){
     // clang-format off
     if (src.travel_rate < 0)   return false;
-    if (src.recovery_rate <= 0)   return false;
+    if (src.recovery_rate < 0)   return false;
     if (src.transmission_rate < 0)   return false;
     if (src.immunity_wane < 1)       return false;
     if (src.duration < 1)            return false;
