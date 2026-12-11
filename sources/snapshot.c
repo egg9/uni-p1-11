@@ -108,7 +108,8 @@ bool generate_csv(char *path)
         return false;
     }*/
     if ( ensure_directory("/simulations") ) {
-        
+        fprintf(stderr, "The simulations folder is not there or can not be created at /simulations");
+        return false;
     }
 
     FILE *fptr = fopen(file_path, "w");
