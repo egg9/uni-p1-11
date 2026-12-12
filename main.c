@@ -43,11 +43,12 @@ int main(void)
 
             while (true)
             {
-                int x = input_grid_size_x();
-                int y = input_grid_size_y();
+                int x = input_grid_size_x(); //Don't need to check for error, because 0 is illigal
+                int y = input_grid_size_y(); //Don't need to check for error, because 0 is illigal
                 town = create_grid(x, y);
 
-                if (!town) {
+                if (!town)
+                {
                     break;
                 }
 
@@ -116,34 +117,41 @@ int main(void)
             break;
 
         case MENU_SELECT_CELL:
-            printf("Select a cell in the grid to highlight [x \\n y]: \n");
+            printf("Select a cell in the grid to highlight [x y]: \n");
 
-            char inp[11];
+            char inp[32];
             bool error = false;
 
-            int x = 0;
+            int x, y = 0;
+            char * terminator = NULL;
             do
             {
-                scanf("%10s", inp);
+                if (fgets(inp, sizeof(inp), stdin) == NULL)
+                {
+                    fprintf(stderr, "An error occurred, operation cannot be performed\n");
+                    break;
+                }
+                else if ((terminator = strchr(inp, '\n')) == NULL)
+                {
+                    fprintf(stderr, "Input too large, try again\n");
+                    continue;
+                }
                 clear_input_line();
-                x = str2int(inp, &error);
 
+                terminator = strchr(inp, ' ');
+                *terminator = '\0';
+
+                x = str2int(inp, &error);
                 if (error)
                 {
                     fprintf(stderr, "Illegal input, try again\n");
+                    continue;
                 }
-            } while (error);
-
-            int y = 0;
-            do
-            {
-                scanf("%10s", inp);
-                clear_input_line();
-                y = str2int(inp, &error);
-
-                if (error == true)
+                y = str2int(terminator+1, &error);
+                if (error)
                 {
                     fprintf(stderr, "Illegal input, try again\n");
+                    continue;
                 }
             } while (error);
 

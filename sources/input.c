@@ -150,7 +150,16 @@ int input_grid_size_x()
     bool error;
 
     printf("How wide should the city be: ");
-    scanf("%10s", inp);
+    if (fgets(inp, sizeof(inp), stdin) == NULL)
+    {
+        fprintf(stderr, "An error occurred, operation cannot be performed\n");
+        return 0;
+    }
+    else if (strchr(inp, '\n') == NULL)
+    {
+        fprintf(stderr, "Input too large, try again\n");
+        return 0;
+    }
     clear_input_line();
 
     return str2int(inp, &error); // Zero will be a non-valid value, so no need to check for error
@@ -162,7 +171,16 @@ int input_grid_size_y()
     bool error;
 
     printf("How high should the city be: ");
-    scanf("%10s", inp);
+    if (fgets(inp, sizeof(inp), stdin) == NULL)
+    {
+        fprintf(stderr, "An error occurred, operation cannot be performed\n");
+        return 0;
+    }
+    else if (strchr(inp, '\n') == NULL)
+    {
+        fprintf(stderr, "Input too large, try again\n");
+        return 0;
+    }
     clear_input_line();
 
     return str2int(inp, &error); // Zero will be a non-valid value, so no need to check for error
@@ -184,7 +202,8 @@ bool load_config(const char *path, int *x_size, int *y_size, stats_t *stats, sta
                              &stats_const->duration, &stats_const->travel_rate, &stats_const->ICU_beds_capacity, &stats_const->ICU_cases);
     fclose(file);
 
-    if (!check_stats(*stats) || !check_stats_const(*stats_const)) {
+    if (!check_stats(*stats) || !check_stats_const(*stats_const))
+    {
         fprintf(stderr, "Config invalid\n");
         return false;
     }
