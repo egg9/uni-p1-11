@@ -153,6 +153,7 @@ while (True):
     figure = cell_to_graph["-1"].fig
     if not plt.fignum_exists(figure.number):
         plt.close('all')
+        print("Main window closed -> exiting")
         exit(0)
 
     #Interpreting the commands

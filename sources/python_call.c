@@ -1,19 +1,19 @@
 #include "../headers/python_call.h"
 
 #ifdef _WIN32
-#define PLOT_CMD "python graph.py"
-#define python_command_size 69
+#define PLOT_CMD "python -u graph.py"
+#define python_command_size 76
 #define popen _popen
 #define pclose _pclose
 #else
-#define PLOT_CMD "python3 graph.py"
-#define python_command_size 70
+#define PLOT_CMD "python3 -u graph.py"
+#define python_command_size 77
 #endif
 
 
 // The pointer to the script and its stdin
 static FILE *graph = NULL;
-static char csv_file_path[python_command_size] = "\0";
+static char csv_file_path_static[python_command_size] = "\0";
 
 /**@returns
  * false if the message was not sendt
@@ -28,7 +28,7 @@ static bool flush_command(void)
         fprintf(stderr, "Lost connection to the graphing script, restoring the connetion\n");
 
         close_graph_connection(true);
-        open_graph_connection(csv_file_path);
+        open_graph_connection(csv_file_path_static);
 
         return false;
     }
@@ -42,6 +42,11 @@ bool open_graph_connection(char *csv_file_path)
         fprintf(stderr, "Connection to the graphing script has been already established\n");
         return false;
     }
+    if (csv_file_path == NULL) {
+        csv_file_path = csv_file_path_static;
+    } else {
+        strncpy(csv_file_path_static, csv_file_path, sizeof(csv_file_path_static));
+    }
 
     char python_command[python_command_size];
     FILE *fptr = fopen("python_std.txt", "w");
@@ -52,9 +57,9 @@ bool open_graph_connection(char *csv_file_path)
     }
     else
     {
-        snprintf(python_command, python_command_size, "%s %s 2>python_std.txt", PLOT_CMD, csv_file_path);
-        fclose(fptr);
+        snprintf(python_command, python_command_size, "%s %s > python_std.txt 2>&1", PLOT_CMD, csv_file_path);
     }
+    fclose(fptr);
 
     graph = popen(python_command, "w");
     if (!graph)
