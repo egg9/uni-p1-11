@@ -14,6 +14,9 @@
 
 int main(void)
 {
+#ifndef _WIN32
+    signal(SIGPIPE, SIG_IGN); // set once, applies for the rest of the run
+#endif
     // Initial stats are inputted, and the result is fed into stats_t stats to be saved
     grid_t *town;
     {
@@ -102,7 +105,7 @@ int main(void)
 
         case MENU_ADD_RESTRICTION:
             set_restrictions(town, 'Y');
-                break;
+            break;
 
         case MENU_SELECT_CELL:
             printf("Select a cell in the grid to highlight [x \\n y]: \n");
@@ -115,34 +118,26 @@ int main(void)
             {
                 scanf("%10s", inp);
                 clear_input_line();
+                x = str2int(inp, &error);
 
-                if (error == true)
+                if (error)
                 {
                     fprintf(stderr, "Illegal input, try again\n");
                 }
-                else
-                {
-                    x = str2int(inp, &error);
-                    break;
-                }
-            } while (true);
+            } while (error);
 
             int y = 0;
             do
             {
                 scanf("%10s", inp);
                 clear_input_line();
+                y = str2int(inp, &error);
 
                 if (error == true)
                 {
                     fprintf(stderr, "Illegal input, try again\n");
                 }
-                else
-                {
-                    y = str2int(inp, &error);
-                    break;
-                }
-            } while (true);
+            } while (error);
 
             if (x < town->x_size && y < town->y_size)
             {
@@ -155,16 +150,19 @@ int main(void)
 
         case MENU_EXIT:
             running = false;
-            close_graph_connection();
+            close_graph_connection(false);
             break;
 
         default:
             printf("Unknown option, choose a number from %d to %d\n", MENU_SKIP_DAYS, MENU_EXIT);
             break;
         }
-        create_record_csv(town_snapshots, csv_file_path);
-        update_graphs();
-        empty_snapshots(town_snapshots);
+        if (running)
+        {
+            create_record_csv(town_snapshots, csv_file_path);
+            update_graphs();
+            empty_snapshots(town_snapshots);
+        }
     }
 
     free_snapshots(town_snapshots);

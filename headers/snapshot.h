@@ -3,6 +3,7 @@
 
 #include "variables.h"
 #include "grid.h"
+#include "utils.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -48,5 +49,7 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path);
 bool empty_snapshots(snapshot_t *linked_list);
 bool free_snapshots(snapshot_t *linked_list);
 bool check_snapshot(const snapshot_t linked_list);
+
+long get_last_saved_day(FILE *file);
 
 #endif

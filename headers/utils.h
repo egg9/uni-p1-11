@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <limits.h>
 #include <math.h>
+#include <signal.h>
 
 
 /**
@@ -22,3 +23,4 @@ double str2double(const char* buffer, bool *error);
 
 //used to clear the stdin
 void clear_input_line(void);
+

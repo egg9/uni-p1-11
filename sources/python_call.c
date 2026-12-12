@@ -10,6 +10,7 @@
 #define python_command_size 70
 #endif
 
+
 // The pointer to the script and its stdin
 static FILE *graph = NULL;
 static char csv_file_path[python_command_size] = "\0";
@@ -17,7 +18,7 @@ static char csv_file_path[python_command_size] = "\0";
 /**@returns
  * false if the message was not sendt
  * true if the message was sendt
- * 
+ *
  * Dangerous cuz it can end up calling itself infinitely many times
  * */
 static bool flush_command(void)
@@ -26,7 +27,7 @@ static bool flush_command(void)
     {
         fprintf(stderr, "Lost connection to the graphing script, restoring the connetion\n");
 
-        close_graph_connection();
+        close_graph_connection(true);
         open_graph_connection(csv_file_path);
 
         return false;
@@ -81,7 +82,7 @@ bool update_graphs(void)
     return true;
 }
 
-bool close_graph_connection(void)
+bool close_graph_connection(bool crashed)
 {
     if (graph == NULL)
     {
@@ -89,10 +90,14 @@ bool close_graph_connection(void)
         return false;
     }
 
-    fprintf(graph, "close\n");
-    flush_command();
+    if (!crashed)
+    {
+        fprintf(graph, "close\n");
+        flush_command();
+    }
 
     pclose(graph);
+    graph = NULL;
     return true;
 }
 
@@ -105,11 +110,11 @@ bool open_graph_cell(long long cell)
     }
     if (cell < -1)
     {
-        fprintf(stderr, "open_graph_cell did not receive correct input, expected 'cell' >= -1 got %lld\n", cell);
+        fprintf(stderr, "open_graph_cell did not receive correct input, expected 'cell' >= -1 got %I64d\n", cell);
         return false;
     }
 
-    fprintf(graph, "open %lld\n", cell);
+    fprintf(graph, "open %I64d\n", cell);
     if (!flush_command())
     {
         return false;
@@ -127,11 +132,11 @@ bool close_graph_cell(long long cell)
     }
     if (cell < -1)
     {
-        fprintf(stderr, "close_graph_cell did not receive correct input, expected 'cell' >= 0 got %lld\n", cell);
+        fprintf(stderr, "close_graph_cell did not receive correct input, expected 'cell' >= 0 got %I64d\n", cell);
         return false;
     }
 
-    fprintf(graph, "close %lld\n", cell);
+    fprintf(graph, "close %I64d\n", cell);
     if (!flush_command())
     {
         return false;

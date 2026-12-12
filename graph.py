@@ -166,25 +166,28 @@ while (True):
     match command[0]:
         case "open":
             if (len(command) == 2):
-                cell_to_graph[command[1]] = Plot(
-                    plt.subplot_mosaic(
-                    [["stat_graph", "stat_graph", "stat_graph"],
-                    ["rates", "r_t", "icu"]], layout="constrained"),
-                    dict(),
-                    False
-                    )
+                if (cell_to_graph.get(command) != None):
+                    cell_to_graph[command[1]] = Plot(
+                        plt.subplot_mosaic(
+                        [["stat_graph", "stat_graph", "stat_graph"],
+                        ["rates", "r_t", "icu"]], layout="constrained"),
+                        dict(),
+                        False
+                        )
             continue
 
         case "close":
             if (len(command) == 2):
+                if (cell_to_graph.get(command) != None):
 
-                figure = cell_to_graph[command[1]].fig
-                if plt.fignum_exists(figure.number):
-                    plt.close(figure)
-                    plt.pause(0.1)
-                cell_to_graph.pop(command[1], None)
+                    figure = cell_to_graph[command[1]].fig
+                    if plt.fignum_exists(figure.number):
+                        plt.close(figure)
+                        plt.pause(0.1)
+                    cell_to_graph.pop(command[1], None)
             else:
                 plt.close('all')
+                cell_to_graph.clear()
                 exit(0)
 
             continue

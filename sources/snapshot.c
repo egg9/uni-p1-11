@@ -107,7 +107,8 @@ bool generate_csv(char *path)
         fprintf(stderr, "Could get the absulute path\n");
         return false;
     }*/
-    if ( !ensure_directory("simulations") ) {
+    if (!ensure_directory("simulations"))
+    {
         fprintf(stderr, "The simulations folder is not there or can not be created at /simulations\n");
         return false;
     }
@@ -135,7 +136,8 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path)
 
     if (linked_list->head->next == NULL)
     {
-        fprintf(stderr, "Recived empty snapshots as input for create_record_csv\n");
+        // fprintf(stderr, "Recived empty snapshots as input for create_record_csv\n");
+        return true; // The snapshots is empty anyway
     }
 
     if (strlen(path) < 5 || strcmp(path + strlen(path) - 4, ".csv") != 0)
@@ -144,7 +146,7 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path)
         return false;
     }
 
-    FILE *fptr = fopen(path, "a");
+    FILE *fptr = fopen(path, "a+");
     if (!fptr)
     {
         fprintf(stderr, "Could not open the CSV file\n");
@@ -156,7 +158,9 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path)
         fprintf(stderr, "Could not reserve a file buffer of 1 mb, fallback on default buffer\n");
     }
 
-    int day = 0;
+    // Tries to read the last saved day
+    long day = get_last_saved_day(fptr)+1;
+
     char const_stats[512] = "\0";
     const struct snapshot_node_t *temp_snapshot_node_ptr = linked_list->head->next;
     for (; temp_snapshot_node_ptr != NULL; ++day)
@@ -173,7 +177,7 @@ bool create_record_csv(const snapshot_t *linked_list, const char *path)
         for (long long j = (long long)temp_snapshot_node_ptr->grid->x_size * temp_snapshot_node_ptr->grid->y_size - 1;
              j >= 0; --j)
         {
-            fprintf(fptr, "%d, %lld, %.15lf, %.15lf, %.15lf, %.15lf, %s\n",
+            fprintf(fptr, "%ld, %I64d, %.15lf, %.15lf, %.15lf, %.15lf, %s\n",
                     day, // day
                     j,
                     temp_snapshot_node_ptr->grid->stats[j].susceptible, // totals
@@ -196,7 +200,7 @@ bool empty_snapshots(snapshot_t *linked_list)
 
     if (linked_list->head->next == NULL || linked_list->head == linked_list->tail)
     {
-        fprintf(stderr, "Recived empty snapshots as input for empty_snapshots\n");
+        // fprintf(stderr, "Recived empty snapshots as input for empty_snapshots\n");
         return true;
     }
 
@@ -242,4 +246,50 @@ bool check_snapshot(snapshot_t linked_list)
     }
 
     return true;
+}
+
+/**
+ * Return the last saved day number else 0 if failed
+ */
+long get_last_saved_day(FILE *file)
+{
+    long pos_original = ftell(file);
+
+    fseek(file, 0, SEEK_END);
+    long pos = ftell(file) - 1;
+    if (pos <= 0)
+    {
+        fseek(file, pos_original, SEEK_SET);
+        return 0;
+    }
+
+    // Checks if a comma appeared
+    bool comma = false;
+    for (int ch = 0; pos >= 0; --pos)
+    {
+        fseek(file, pos, SEEK_SET);
+        ch = fgetc(file);
+        if (ch == ',')
+        {
+            comma = true;
+        }
+        else if (ch == '\n' && comma)
+        {
+            char buffer[1024] = "\0";
+            if (fgets(buffer, sizeof(buffer), file) == NULL)
+            {
+                fseek(file, pos_original, SEEK_SET);
+                return 0;
+            }
+
+            bool error = false;
+            long day = str2long(buffer, &error);
+
+            fseek(file, pos_original, SEEK_SET);
+            return (error) ? 0 : day;
+        }
+    }
+
+    fseek(file, pos_original, SEEK_SET);
+    return 0;
 }

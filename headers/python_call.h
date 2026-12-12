@@ -14,7 +14,7 @@ bool open_graph_connection(char *csv_file_path);
 //updates every open graph
 bool update_graphs(void);
 //closes the connection to the graphing script and every graph
-bool close_graph_connection(void);
+bool close_graph_connection(bool crashed);
 
 //both functions return true for sending the information to the graphing script
 //opens a specialised graph for that cell

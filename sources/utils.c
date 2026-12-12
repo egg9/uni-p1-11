@@ -15,7 +15,7 @@ long long str2ll(const char *buffer, bool *error)
     const long long val = strtoll(buffer, &end, 10);
     *error = (errno == ERANGE); // Out of range of long long
 
-    if (*error || end == buffer || *end != '\0')
+    if (*error || end == buffer)
     {
         *error = true;
         return 0;
@@ -90,7 +90,7 @@ double str2double(const char *buffer, bool *error)
     const double val = strtod(buffer, &end);
     *error = (errno == ERANGE);
 
-    if (*error || end == buffer || *end != '\0' || !isfinite(val))
+    if (*error || end == buffer || !isfinite(val))
     {
         *error = true;
         return 0;

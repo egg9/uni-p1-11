@@ -70,6 +70,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
             printf("Invalid input, try again\n");
         }
     } while (error);
+    day_one_stats_const->recovery_rate = 1.0 / day_one_stats_const->duration;
 
     printf("\nInput the amount of starting infectious: \n");
     do

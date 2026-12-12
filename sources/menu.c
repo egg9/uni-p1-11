@@ -125,7 +125,7 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
         }
 
         create_snapshot(snapshot, town);
-        // printf("Transmission rate: %lf\n", town->stats_const.transmission_rate);
+        /* printf("Transmission rate: %lf\n", town->stats_const.transmission_rate);
 
         // one point per day for the whole town
         stats_t town_total = {
@@ -135,10 +135,11 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
             .R_t = total_R_t / cells // average R_t, not the sum
         };
 
-        /*printf("susceptible: %d\n", (int)total_susceptible);
+        printf("susceptible: %d\n", (int)total_susceptible);
         printf("infectious: %d\n", (int)total_infectious);
         printf("recovered: %d\n", (int)total_recovered);
-        printf("total population: %d\n", (int)(total_susceptible + total_infectious + total_recovered));*/
+        printf("total population: %d\n", (int)(total_susceptible + total_infectious + total_recovered));
+        */
     }
 }
 

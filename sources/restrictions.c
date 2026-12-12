@@ -147,7 +147,10 @@ void public_places(grid_t* town, bool on) {
     }
 }
 
-void flights(grid_t* town, bool on) {
+void flights(grid_t* town, bool on) { //TODO: Town is not used
+    if (!town) {
+        return;
+    }
     if (on && state[3] == active) {
         printf("Public places are already active\n");
         return;
