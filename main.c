@@ -41,12 +41,20 @@ int main(void)
             town_stats = (stats_t){0};
             town_stats_const = (stats_const_t){0};
 
-            while ((town = create_grid(input_grid_size_x(), input_grid_size_y())) == NULL)
+            while (true)
             {
+                int x = input_grid_size_x();
+                int y = input_grid_size_y();
+                town = create_grid(x, y);
+
+                if (!town) {
+                    break;
+                }
+
                 printf("illegal input, try again\n");
             }
 
-            while (InputFirstDay(&town_stats, &town_stats_const) == false) // TODO: check for error
+            while (InputFirstDay(&town_stats, &town_stats_const) == false)
             {
                 printf("illegal input, try again\n");
             }

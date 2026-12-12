@@ -3,8 +3,7 @@
 //
 
 #include "restrictions.h"
-#include <stdlib.h>
-#include <time.h>
+
 
  //TODO: If the we restart the simulation, trans will presist here
 live_e state[4] = {inactive, inactive, inactive, inactive};

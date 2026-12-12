@@ -7,6 +7,8 @@
 #include "grid.h"
 #include <ctype.h>
 #include "utils.h"
+#include <stdlib.h>
+#include <time.h>
 
 typedef enum live
 {
