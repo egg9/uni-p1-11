@@ -16,8 +16,9 @@
     #include <direct.h>
     #include <windows.h>
     #define MKDIR(path) _mkdir(path)
-#elif defined __linux__
+#else
     #include <sys/types.h>
+    #include <sys/stat.h>
     #define MKDIR(path) mkdir(path, 0755)
 #endif
 

@@ -3,8 +3,11 @@
 //
 
 #include "restrictions.h"
+#include <stdlib.h>
+#include <time.h>
 
-live_e state[3] = {inactive, inactive, inactive}; //TODO: If the we restart the simulation, trans will presist here
+ //TODO: If the we restart the simulation, trans will presist here
+live_e state[4] = {inactive, inactive, inactive, inactive};
 
 void set_restrictions(grid_t* town, char answer) {
     if (answer == 'Y' || answer == 'y') { //TODO: Maybe add one reverse if on top?
@@ -61,6 +64,25 @@ void set_restrictions(grid_t* town, char answer) {
             public_places(town, true);
         } else {
             public_places(town, false);
+        }
+    } else {
+        return;
+    }
+
+    if (answer == 'Y' || answer == 'y') { //TODO: Maybe add one reverse if on top?
+        printf("Do you want to disable flights in the country [%s][Y/N] \n", state[3] == active ? "active" : "inactive");
+        char PB;
+        do {
+            scanf(" %c", &PB);
+            clear_input_line();
+            if (toupper(PB) != 'Y' && toupper(PB) != 'N') {
+                printf("Invalid input, try again\n");
+            }
+        } while (toupper(PB) != 'Y' && toupper(PB) != 'N');
+        if (toupper(PB) == 'Y') {
+            flights(town, true);
+        } else {
+            flights(town, false);
         }
     } else {
         return;
@@ -124,3 +146,22 @@ void public_places(grid_t* town, bool on) {
         state[2] = inactive;
     }
 }
+
+void flights(grid_t* town, bool on) {
+    if (on && state[3] == active) {
+        printf("Public places are already active\n");
+        return;
+    }
+    if (!on && state[3] == inactive) {
+        printf("Public places are already inactive\n");
+        return;
+    }
+
+    if (on) {
+        state[3] = active;
+    } else {
+        state[3] = inactive;
+    }
+}
+
+

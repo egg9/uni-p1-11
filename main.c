@@ -102,23 +102,23 @@ int main(void)
 
         case MENU_ADD_RESTRICTION:
             set_restrictions(town, 'Y');
-            break;
+                break;
 
         case MENU_SELECT_CELL:
-            printf("Selecting a cell in the grid to zoom in on [x \\n y]: \n");
+            printf("Select a cell in the grid to highlight [x \\n y]: \n");
 
-            char inp[10];
+            char inp[11];
             bool error = false;
 
             int x = 0;
             do
             {
-                scanf("%10s", &inp);
+                scanf("%10s", inp);
                 clear_input_line();
 
                 if (error == true)
                 {
-                    fprintf(stderr, "Illigal input, try again\n");
+                    fprintf(stderr, "Illegal input, try again\n");
                 }
                 else
                 {
@@ -130,12 +130,12 @@ int main(void)
             int y = 0;
             do
             {
-                scanf("%10s", &inp);
+                scanf("%10s", inp);
                 clear_input_line();
 
                 if (error == true)
                 {
-                    fprintf(stderr, "Illigal input, try again\n");
+                    fprintf(stderr, "Illegal input, try again\n");
                 }
                 else
                 {
@@ -149,7 +149,7 @@ int main(void)
                 open_graph_cell((long long)y * town->x_size + x);
                 break;
             }
-            fprintf(stderr, "Cell does not exits\n");
+            fprintf(stderr, "Cell does not exist\n");
 
             break;
 

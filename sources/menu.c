@@ -1,4 +1,7 @@
 #include "menu.h"
+#include <stdlib.h>
+#include <time.h>
+#include "restrictions.h"
 
 
 void print_menu(void)
@@ -13,16 +16,20 @@ void print_menu(void)
 
 void skip_days(snapshot_t *snapshot, grid_t *town)
 {
+    srand((unsigned)time(NULL));
     int days = check_int("How many days ahead do you want to skip? ");
     if (days < 1)
     {
         printf("The number of days must be at least 1\n");
         return;
     }
-
-
-    for (int day = 0; day < days; day++)
-    {
+    int check; //If you said this yes to disable flights then the code further dow is not run
+    if (state[3] == active){
+        check = 0;
+    } else {
+        check = 1;
+    }
+    for (int day = 0; day < days; day++) {
         double total_susceptible = 0;
         double total_infectious = 0;
         double total_recovered = 0;
@@ -37,13 +44,15 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
         }
         memcpy(yesterday, town->stats, cells * sizeof(stats_t));
 
+        double neighbour_infectious;
+        double new_infectious = 0;
         for (int y = 0; y < town->y_size; y++)
         {
             for (int x = 0; x < town->x_size; x++)
             {
+                neighbour_infectious = 0;
                 long long index = (long long)y * town->x_size + x;
 
-                double neighbour_infectious = 0;
                 int adjacent_cells = 0;
 
                 if (x > 0)
@@ -69,7 +78,7 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
 
                 double town_population = town->stats[index].susceptible + town->stats[index].infectious + town->stats[index].recovered;
                 town_population = (town_population == 0) ? 1: town_population;
-                double new_infectious = 0;
+                new_infectious = 0;
 
                 if (adjacent_cells > 0)
                 {
@@ -77,9 +86,32 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
                                       neighbour_infectious * (town->stats_const.travel_rate / adjacent_cells)) /
                                      town_population;
                 }
+
                 town->stats[index].infectious += new_infectious;
                 town->stats[index].susceptible -= new_infectious;
                 CalcNextDay(&town->stats[index], town->stats_const);
+            }
+        }
+        if (check == 1) {
+            int from = rand() % cells;
+            int to;
+            do {
+                to = rand() % cells;
+            } while (to == from && cells > 1); //don't go to the same cell
+
+            //How many infected travels today
+            double travellers = town->stats[from].infectious * town->stats_const.travel_rate;
+
+            double to_population = town->stats[to].susceptible + town->stats[to].infectious + town->stats[to].susceptible;
+            if (to_population > 0 && travellers > 0) {
+                double travel_infected = town->stats_const.transmission_rate * town->stats[to].susceptible * travellers /to_population;
+
+                if (travel_infected > town->stats[to].susceptible) {
+                    travel_infected = town->stats[to].susceptible;
+                }
+
+                town->stats[to].infectious += travel_infected;
+                town->stats[to].susceptible -= travel_infected;
             }
         }
         free(yesterday);

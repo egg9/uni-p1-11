@@ -107,7 +107,7 @@ bool generate_csv(char *path)
         fprintf(stderr, "Could get the absulute path\n");
         return false;
     }*/
-    if ( !ensure_directory("/simulations") ) {
+    if ( !ensure_directory("simulations") ) {
         fprintf(stderr, "The simulations folder is not there or can not be created at /simulations\n");
         return false;
     }

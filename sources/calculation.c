@@ -61,14 +61,13 @@ void CalcNextDay(stats_t *town_stats, stats_const_t st_const)
     stats_t st  = *town_stats;
     double N = (st.susceptible + st.infectious + st.recovered);
     N = (N == 0) ? 1 : N; 
-    // Udregner stats for næste dag
-    //TODO:// Indtil nu er matematikken ikke korrekt – funktionen skal bare kunne tilgå de rigtige variabler uden problemer
+    // Calculate stats for next day
 
     double STEPS_PER_DAY = 15;
 
     double h = 1.0 / STEPS_PER_DAY;
 
-    /* Integrer én dag frem */
+    /* Integrate one day forward */
     for (int step = 0; step < STEPS_PER_DAY; step++)
     {
         st = RungeKutta(st, st_const, h);
@@ -81,7 +80,7 @@ void CalcNextDay(stats_t *town_stats, stats_const_t st_const)
     printf("Recovered: %d\n", (int)st.recovered);*/
 
     if (update_stats(town_stats, st) == false)
-    { // Gør to ting: opdaterer stats og tjekker for uventede værdier
+    { // Does two things: Updates stats and checks for unexpected values
         printf("ERROR: Unexpected field values!\n");
     }
 }
