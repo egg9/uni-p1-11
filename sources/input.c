@@ -20,6 +20,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats->susceptible = str2double(buffer, &error);
+        if (day_one_stats->susceptible < 0) error = true; // new
         if (error)
         {
             printf("Invalid input, try again\n");
@@ -35,6 +36,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats_const->transmission_rate = str2double(buffer, &error);
+        if (day_one_stats_const->transmission_rate < 0) error = true; // new
         if (error)
         {
             printf("Invalid input, try again\n");
@@ -50,6 +52,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats_const->immunity_wane = str2int(buffer, &error);
+        if (day_one_stats_const->immunity_wane < 1) error = true; // new
         if (error)
         {
             printf("Invalid input, try again\n");
@@ -65,6 +68,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats_const->duration = str2int(buffer, &error);
+        if (day_one_stats_const->duration < 1) error = true; // new
         if (error)
         {
             printf("Invalid input, try again\n");
@@ -81,6 +85,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats->infectious = str2double(buffer, &error);
+        if (day_one_stats->infectious < 1) error = true; // new
         if (error)
         {
             printf("Invalid input, try again\n");
@@ -96,6 +101,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats_const->travel_rate = str2double(buffer, &error);
+        if (day_one_stats_const->travel_rate < 0 || day_one_stats_const->travel_rate > 1) error = true; // new
         if (error)
         {
             printf("Invalid input, try again\n");
@@ -111,6 +117,7 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats_const->ICU_beds_capacity = str2int(buffer, &error);
+        if (day_one_stats_const->ICU_beds_capacity < 0) error = true; // new
         if (error)
         {
             printf("Invalid input, try again\n");
@@ -126,17 +133,12 @@ bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
         buffer[strcspn(buffer, "\n")] = '\0';
         day_one_stats_const->ICU_cases = str2double(buffer, &error);
+        if (day_one_stats_const->ICU_cases < 0 || day_one_stats_const->ICU_cases > 1) error = true; // new
         if (error)
         {
             printf("Invalid input, try again\n");
         }
     } while (error);
-
-    if (day_one_stats->infectious < 0)
-    {
-        printf("infectious cant be less then 0, infectious set to 1\n");
-        day_one_stats->infectious = 1;
-    }
 
     printf("\nThe basic reproduction number is: %lf\n",
            day_one_stats_const->transmission_rate / (1.0 / day_one_stats_const->duration));
