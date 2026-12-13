@@ -158,8 +158,8 @@ int input_grid_size_x()
     else if (strchr(inp, '\n') == NULL)
     {
         fprintf(stderr, "Input too large, try again\n");
-        return 0;
         clear_input_line();
+        return 0;
     }
 
     return str2int(inp, &error); // Zero will be a non-valid value, so no need to check for error
@@ -179,8 +179,8 @@ int input_grid_size_y()
     else if (strchr(inp, '\n') == NULL)
     {
         fprintf(stderr, "Input too large, try again\n");
-        return 0;
         clear_input_line();
+        return 0;
     }
 
     return str2int(inp, &error); // Zero will be a non-valid value, so no need to check for error
