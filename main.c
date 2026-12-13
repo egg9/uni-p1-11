@@ -47,7 +47,7 @@ int main(void)
                 int y = input_grid_size_y(); //Don't need to check for error, because 0 is illigal
                 town = create_grid(x, y);
 
-                if (!town)
+                if (town)
                 {
                     break;
                 }
