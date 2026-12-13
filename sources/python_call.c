@@ -7,7 +7,7 @@
 #define pclose _pclose
 #else
 #define PLOT_CMD "python3 -u graph.py"
-#define python_command_size 77
+#define python_command_size 78
 #endif
 
 
@@ -128,24 +128,3 @@ bool open_graph_cell(long long cell)
     return true;
 }
 
-bool close_graph_cell(long long cell)
-{
-    if (graph == NULL)
-    {
-        fprintf(stderr, "No connection to the graphing script, has been established\n");
-        return false;
-    }
-    if (cell < -1)
-    {
-        fprintf(stderr, "close_graph_cell did not receive correct input, expected 'cell' >= 0 got %I64d\n", cell);
-        return false;
-    }
-
-    fprintf(graph, "close %I64d\n", cell);
-    if (!flush_command())
-    {
-        return false;
-    }
-
-    return true;
-}

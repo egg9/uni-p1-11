@@ -28,13 +28,6 @@ grid_t *create_grid(const int x_size, const int y_size)
     return grid;
 }
 
-stats_t get_stat_from_grid(grid_t *grid, int x, int y)
-{
-    if (!grid || x >= grid->x_size || y >= grid->y_size) {
-        return (stats_t){};
-    }
-    return grid->stats[y * grid->x_size + x];
-}
 
 bool initialize_grid(grid_t *grid, stats_t src, const stats_const_t src2)
 {

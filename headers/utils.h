@@ -17,8 +17,6 @@
 long long str2ll(const char *buffer, bool *error);
 long str2long(const char *buffer, bool *error);
 int str2int(const char *buffer, bool *error);
-short str2short(const char *buffer, bool *error);
-char str2char(const char *buffer, bool *error);
 double str2double(const char* buffer, bool *error);
 
 //used to clear the stdin

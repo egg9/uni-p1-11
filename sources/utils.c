@@ -51,31 +51,7 @@ int str2int(const char *buffer, bool *error)
     return val;
 }
 
-short str2short(const char *buffer, bool *error)
-{
-    const long long val = str2ll(buffer, error);
 
-    if (val < SHRT_MIN || val > SHRT_MAX)
-    {
-        *error = true;
-        return 0;
-    }
-
-    return val;
-}
-
-char str2char(const char *buffer, bool *error)
-{
-    const long long val = str2ll(buffer, error);
-
-    if (val < CHAR_MIN || val > CHAR_MAX)
-    {
-        *error = true;
-        return 0;
-    }
-
-    return val;
-}
 
 double str2double(const char *buffer, bool *error)
 {

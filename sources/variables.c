@@ -25,40 +25,7 @@ bool check_stats_const(const stats_const_t src){
     return true;
 }
 
-// This function return a pointer and gives the onwership of it away
-stats_t *create_stats(const stats_t src)
-{
-    if (!check_stats(src))
-        return NULL;
 
-    stats_t *ret = calloc(1, sizeof(stats_t));
-    if (!ret)
-    {
-        fprintf(stderr, "Can't reserve enough space for the stats struct\n");
-        return NULL;
-    }
-
-    memcpy(ret, &src, sizeof(stats_t));
-
-    return ret;
-}
-
-stats_const_t *create_stats_const(const stats_const_t src)
-{
-    if (!check_stats_const(src))
-        return NULL;
-
-    stats_const_t *ret = calloc(1, sizeof(stats_const_t));
-    if (!ret)
-    {
-        fprintf(stderr, "Can't reserve enough space for the stats struct\n");
-        return NULL;
-    }
-
-    memcpy(ret, &src, sizeof(stats_const_t));
-
-    return ret;
-}
 
 bool update_stats(stats_t *dst, const stats_t src)
 {
@@ -75,23 +42,6 @@ bool update_stats(stats_t *dst, const stats_t src)
     return true;
 }
 
-bool update_stats_const(stats_const_t *dst, const stats_const_t src)
-{
-    if (!check_stats_const(src))
-        return false;
-
-    // clang-format off
-    if (src.travel_rate != EMPTY)  dst->travel_rate = src.travel_rate;
-    if (src.recovery_rate != EMPTY)  dst->recovery_rate = src.recovery_rate;
-    if (src.transmission_rate != EMPTY)  dst->transmission_rate = src.transmission_rate;
-    if (src.immunity_wane != EMPTY)      dst->immunity_wane = src.immunity_wane;
-    if (src.duration != EMPTY)           dst->duration = src.duration;
-    if (src.ICU_beds_capacity != EMPTY)  dst->ICU_beds_capacity = src.ICU_beds_capacity;
-    if (src.ICU_cases != EMPTY)          dst->ICU_cases = src.ICU_cases;
-    // clang-format on
-
-    return true;
-}
 
 void zero_stats(stats_t *dst, const stats_t src)
 {
@@ -103,38 +53,6 @@ void zero_stats(stats_t *dst, const stats_t src)
     // clang-format on
 }
 
-void zero_stats_const(stats_const_t *dst, const stats_const_t src)
-{
-    // clang-format off
-    if (src.travel_rate == OVERRIDE)  dst->travel_rate = 0;
-    if (src.recovery_rate == OVERRIDE)  dst->recovery_rate = 0;
-    if (src.transmission_rate == OVERRIDE)  dst->transmission_rate = 0;
-    if (src.immunity_wane == OVERRIDE)      dst->immunity_wane = 0;
-    if (src.duration == OVERRIDE)           dst->duration = 0;
-    if (src.ICU_beds_capacity == OVERRIDE)  dst->ICU_beds_capacity = 0;
-    if (src.ICU_cases == OVERRIDE)          dst->ICU_cases = 0;
-    // clang-format on
-}
 
 
-bool free_stats(stats_t *src)
-{
-    if (src)
-    {
-        free(src);
-        return true;
-    }
 
-    return false;
-}
-
-bool free_stats_const(stats_const_t *src)
-{
-    if (src)
-    {
-        free(src);
-        return true;
-    }
-
-    return false;
-}
