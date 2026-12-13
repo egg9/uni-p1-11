@@ -206,5 +206,7 @@ bool load_config(const char *path, int *x_size, int *y_size, stats_t *stats, sta
         return false;
     }
 
+        stats_const->recovery_rate = 1.0 / stats_const->duration; // gamma = 1/duration, same as in InputFirstDay
+        
     return values_read == 10;
 }

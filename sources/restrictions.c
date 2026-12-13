@@ -151,11 +151,11 @@ void flights(grid_t* town, bool on) { //TODO: Town is not used
         return;
     }
     if (on && state[3] == active) {
-        printf("Public places are already active\n");
+        printf("Flights are already active\n");
         return;
     }
     if (!on && state[3] == inactive) {
-        printf("Public places are already inactive\n");
+        printf("Flights are already inactive\n");
         return;
     }
 
