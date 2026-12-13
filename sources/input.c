@@ -3,11 +3,7 @@
 #include "utils.h"
 
 bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
-{ // Løsning med returtype struct, overvej void hvis stats_t kan være global og static
-    // Tekst der introducerer programmet (evt. bare have det i main)
-    // Lav en ny tom struct
-    /*stats_t day_one_stats = (stats_t){};
-    stats_const_t day_one_stats_const = (stats_const_t){};*/
+{ 
     char buffer[64];
     bool error = true;
     // Input nye værdier på felterne

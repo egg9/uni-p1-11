@@ -10,7 +10,6 @@ void print_menu(void)
     printf("%d. Skip ahead a number of days\n", MENU_SKIP_DAYS);
     printf("%d. Add a restriction\n", MENU_ADD_RESTRICTION);
     printf("%d. Select a cell in the grid\n", MENU_SELECT_CELL);
-    printf("%d. Save CSV file\n", MENU_SAVE_CSV);
     printf("%d. Exit\n", MENU_EXIT);
 }
 
@@ -30,9 +29,6 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
         check = 1;
     }
     for (int day = 0; day < days; day++) {
-        double total_susceptible = 0;
-        double total_infectious = 0;
-        double total_recovered = 0;
         double total_R_t = 0;
         long long cells = (long long)town->x_size * town->y_size;
 
@@ -115,31 +111,6 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
             }
         }
         free(yesterday);
-
-        for (long long index = 0; index < cells; ++index)
-        {
-            total_susceptible += town->stats[index].susceptible;
-            total_infectious += town->stats[index].infectious;
-            total_recovered += town->stats[index].recovered;
-            total_R_t += town->stats[index].R_t;
-        }
-
-        create_snapshot(snapshot, town);
-        /* printf("Transmission rate: %lf\n", town->stats_const.transmission_rate);
-
-        // one point per day for the whole town
-        stats_t town_total = {
-            .susceptible = total_susceptible,
-            .infectious = total_infectious,
-            .recovered = total_recovered,
-            .R_t = total_R_t / cells // average R_t, not the sum
-        };
-
-        printf("susceptible: %d\n", (int)total_susceptible);
-        printf("infectious: %d\n", (int)total_infectious);
-        printf("recovered: %d\n", (int)total_recovered);
-        printf("total population: %d\n", (int)(total_susceptible + total_infectious + total_recovered));
-        */
     }
 }
 
