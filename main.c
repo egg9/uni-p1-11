@@ -64,6 +64,13 @@ int main(void)
         initialize_grid(town, town_stats, town_stats_const);
     }
 
+    FILE *size_file = fopen("grid_size.txt", "w");
+    if (size_file)
+    {
+        fprintf(size_file, "x_size %d\ny_size %d\n", town->x_size, town->y_size);
+        fclose(size_file);
+    }
+
     snapshot_t *town_snapshots;
     for (int i = 1; (town_snapshots = initialize_snapshots()) == NULL; ++i)
     {

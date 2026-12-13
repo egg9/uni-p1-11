@@ -52,7 +52,7 @@ class Plot():
 if len(sys.argv) < 2:
     exit(0)
 csv_file_path = sys.argv[1]
-def read_config(path = "config.txt"):
+def read_config(path = "grid_size.txt"):
     sizes = {}
     with open(path) as f:
         for line in f:
