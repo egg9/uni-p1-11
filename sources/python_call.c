@@ -115,11 +115,11 @@ bool open_graph_cell(long long cell)
     }
     if (cell < -1)
     {
-        fprintf(stderr, "open_graph_cell did not receive correct input, expected 'cell' >= -1 got %I64d\n", cell);
+        fprintf(stderr, "open_graph_cell did not receive correct input, expected 'cell' >= -1 got %lld\n", cell);
         return false;
     }
 
-    fprintf(graph, "open %I64d\n", cell);
+    fprintf(graph, "open %lld\n", cell);
     if (!flush_command())
     {
         return false;

@@ -29,7 +29,6 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
         check = 1;
     }
     for (int day = 0; day < days; day++) {
-        double total_R_t = 0;
         long long cells = (long long)town->x_size * town->y_size;
 
         stats_t *yesterday = calloc(1, cells * sizeof(stats_t));
@@ -111,6 +110,8 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
             }
         }
         free(yesterday);
+
+        create_snapshot(snapshot, town);
     }
 }
 
