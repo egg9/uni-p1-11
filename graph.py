@@ -82,7 +82,6 @@ def read_stdin():
     for str_pipe in sys.stdin:
         queue.put( str_pipe.strip() )
 
-    plt.close('all')
     queue.put("quit")
 
 def read_csv():
@@ -167,7 +166,7 @@ while (True):
     match command[0]:
         case "open":
             if (len(command) == 2):
-                if (cell_to_graph.get(command) != None):
+                if (cell_to_graph.get(command[1]) == None):
                     cell_to_graph[command[1]] = Plot(
                         plt.subplot_mosaic(
                         [["stat_graph", "stat_graph", "stat_graph"],
@@ -179,7 +178,7 @@ while (True):
 
         case "close":
             if (len(command) == 2):
-                if (cell_to_graph.get(command) != None):
+                if (cell_to_graph.get(command[1]) == None):
 
                     figure = cell_to_graph[command[1]].fig
                     if plt.fignum_exists(figure.number):

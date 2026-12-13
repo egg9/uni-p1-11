@@ -117,51 +117,17 @@ int main(void)
             break;
 
         case MENU_SELECT_CELL:
-            printf("Select a cell in the grid to highlight [x y]: \n");
-
-            char inp[32];
-            bool error = false;
-
-            int x, y = 0;
-            char * terminator = NULL;
-            do
+            printf("Select a cell in the grid to highlight\n");
+            int x = check_int("x: ");
+            int y = check_int("y: ");
+ 
+            if (x >= 0 && y >= 0 && x < town->x_size && y < town->y_size)
             {
-                if (fgets(inp, sizeof(inp), stdin) == NULL)
-                {
-                    fprintf(stderr, "An error occurred, operation cannot be performed\n");
-                    break;
-                }
-                else if ((terminator = strchr(inp, '\n')) == NULL)
-                {
-                    fprintf(stderr, "Input too large, try again\n");
-                    continue;
-                }
-                clear_input_line();
-
-                terminator = strchr(inp, ' ');
-                *terminator = '\0';
-
-                x = str2int(inp, &error);
-                if (error)
-                {
-                    fprintf(stderr, "Illegal input, try again\n");
-                    continue;
-                }
-                y = str2int(terminator+1, &error);
-                if (error)
-                {
-                    fprintf(stderr, "Illegal input, try again\n");
-                    continue;
-                }
-            } while (error);
-
-            if (x < town->x_size && y < town->y_size)
-            {
-                open_graph_cell((long long)y * town->x_size + x);
+               open_graph_cell((long long)y * town->x_size + x);
                 break;
             }
             fprintf(stderr, "Cell does not exist\n");
-
+ 
             break;
 
         case MENU_EXIT:
