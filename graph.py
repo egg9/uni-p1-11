@@ -7,6 +7,7 @@ from itertools import islice
 import random
 import threading
 import sys
+import os
 import queue as Queue
 
 class Plot():
@@ -36,7 +37,13 @@ class Plot():
         self.axd["rates"].set_xlabel("Days")
         for name, color in [("recovery_rate", "b"), ("transmission_rate", "r"), ("travel_rate", "g")]:
             self.axd["rates"].plot([], [], color = color, label = name)
-        self.axd["rates"].legend()
+        self.axd["rates"].legend(
+            loc='upper center', 
+            bbox_to_anchor=(0.5, -0.30), 
+            ncol=3,                       
+            frameon=False,
+            fontsize=5
+        )
     
         self.axd["r_t"].set_title("R\u209c")
         self.axd["r_t"].set_xlabel("Days")
@@ -50,7 +57,7 @@ class Plot():
         self.axd["icu"].plot([], [], color = 'r', label = "cases")
 
 if len(sys.argv) < 2:
-    exit(0)
+    os._exit(0)
 csv_file_path = sys.argv[1]
 def read_config(path = "grid_size.txt"):
     sizes = {}
@@ -145,6 +152,13 @@ def read_csv():
 readin_thread = threading.Thread(target = read_stdin, daemon=True )
 readin_thread.start()
 
+manager = plt.get_current_fig_manager()
+if hasattr(manager.window, "minsize"):          #type: ignore
+    manager.window.minsize(900, 400)            #type: ignore
+elif hasattr(manager.window, "setMinimumSize"): #type: ignore
+    manager.window.setMinimumSize(900, 400)     #type: ignore
+
+#plt.tight_layout()
 plt.ion()
 #Main loop
 while (True):
@@ -153,14 +167,14 @@ while (True):
     if not plt.fignum_exists(figure.number):
         plt.close('all')
         print("Main window closed -> exiting")
-        exit(0)
+        os._exit(0)
 
     #Interpreting the commands
     command = []
     try:
         command = queue.get(timeout=0.05).lower().split(" ")
     except Queue.Empty:
-        plt.pause(0.1)
+        plt.pause(0.2)
         continue
 
     match command[0]:
@@ -178,7 +192,7 @@ while (True):
 
         case "close":
             if (len(command) == 2):
-                if (cell_to_graph.get(command[1]) == None):
+                if (cell_to_graph.get(command[1]) != None):
 
                     figure = cell_to_graph[command[1]].fig
                     if plt.fignum_exists(figure.number):
@@ -188,7 +202,7 @@ while (True):
             else:
                 plt.close('all')
                 cell_to_graph.clear()
-                exit(0)
+                os._exit(0)
 
             continue
 
@@ -197,7 +211,7 @@ while (True):
 
         case "quit":
             plt.close('all')
-            exit(0)
+            os._exit(0)
             
         case _:
             plt.pause(0.1)
@@ -258,4 +272,4 @@ while (True):
 
 
 plt.close('all')
-sys.exit(0)
+sys.os._exit(0)
