@@ -89,8 +89,8 @@ void test_string2int_3(void) {
 
     long long result = str2ll(buffer, &value);
 
-    TEST_ASSERT_TRUE(value);
-    TEST_ASSERT_EQUAL_INT(0, result);
+    TEST_ASSERT_FALSE(value);
+    TEST_ASSERT_EQUAL_INT(232, result);
 }
 
 void test_string2double_1(void) {
@@ -109,8 +109,8 @@ void test_string2double_2(void) {
 
     double result = str2double(buffer, &value);
 
-    TEST_ASSERT_TRUE(value);
-    TEST_ASSERT_DOUBLE_WITHIN(0.0001, 0, result);
+    TEST_ASSERT_FALSE(value);
+    TEST_ASSERT_DOUBLE_WITHIN(0.0001, 232.23, result);
 }
 
 

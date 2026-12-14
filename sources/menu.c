@@ -82,7 +82,7 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
                 CalcNextDay(&town->stats[index], town->stats_const);
             }
         }
-        if (state[3] == ACTIVE) {
+        if (state[3] == INACTIVE) {
             int from = rand() % cells;
             int to;
             do {
