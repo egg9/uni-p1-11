@@ -43,8 +43,8 @@ int main(void)
 
             while (true)
             {
-                int x = input_grid_size_x(); //Don't need to check for error, because 0 is illigal
-                int y = input_grid_size_y(); //Don't need to check for error, because 0 is illigal
+                int x = input_grid_size_x(); // Don't need to check for error, because 0 is illigal
+                int y = input_grid_size_y(); // Don't need to check for error, because 0 is illigal
                 town = create_grid(x, y);
 
                 if (town)
@@ -72,35 +72,26 @@ int main(void)
     }
 
     snapshot_t *town_snapshots;
-    for (int i = 1; (town_snapshots = initialize_snapshots()) == NULL; ++i)
+    if ((town_snapshots = initialize_snapshots()) == NULL)
     {
         fprintf(stderr, "can not initialize snapshots\n");
-        if (i > MAX_TRY)
-        {
-            exit(EXIT_FAILURE);
-        }
+        exit(EXIT_FAILURE);
     }
     create_snapshot(town_snapshots, town);
 
     // getting a path to a new csv file and making sure the function run successfully
     char csv_file_path[CSV_FILE_PATH_PART_FULLSIZE] = "\0";
-    for (int i = 1; generate_csv(csv_file_path) == false; ++i)
+    if (generate_csv(csv_file_path) == false)
     {
         fprintf(stderr, "can not get a path to a CSV file\n");
-        if (i > MAX_TRY)
-        {
-            exit(EXIT_FAILURE);
-        }
+        exit(EXIT_FAILURE);
     }
 
     // opens connection to python and making sure the function run successfully
-    for (int i = 1; open_graph_connection(csv_file_path) == false; ++i)
+    if (open_graph_connection(csv_file_path) == false)
     {
         fprintf(stderr, "can not open connection to python\n");
-        if (i > MAX_TRY)
-        {
-            exit(EXIT_FAILURE);
-        }
+        exit(EXIT_FAILURE);
     }
 
     bool running = true;
@@ -127,14 +118,14 @@ int main(void)
             printf("Select a cell in the grid to highlight\n");
             int x = check_int("x: ");
             int y = check_int("y: ");
- 
+
             if (x >= 0 && y >= 0 && x < town->x_size && y < town->y_size)
             {
-               open_graph_cell((long long)y * town->x_size + x);
+                open_graph_cell((long long)y * town->x_size + x);
                 break;
             }
             fprintf(stderr, "Cell does not exist\n");
- 
+
             break;
 
         case MENU_EXIT:
