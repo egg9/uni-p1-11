@@ -9,6 +9,10 @@ import threading
 import sys
 import os
 import queue as Queue
+import time
+
+#import faulthandler
+#faulthandler.dump_traceback_later(30, repeat=True)
 
 class Plot():
 
@@ -17,14 +21,22 @@ class Plot():
         self.axd = mosaic[1]
         self.memory = memory
 
-        self.axd["stat_graph"].set_title("Average across the town")
+        self.axd["stat_graph"].set_title("Population of this sector")
         self.axd["stat_graph"].set_xlabel("Days")
         self.axd["stat_graph"].set_ylabel("Population")
         self.axd["stat_graph"].plot([], [], color = 'b', label = "susceptible")
         self.axd["stat_graph"].plot([], [], color = 'r', label = "infectious")
         self.axd["stat_graph"].plot([], [], color = 'g', label = "recovered")
+        self.axd["stat_graph"].legend(
+            loc='upper center', 
+            bbox_to_anchor=(0.5, -0.30), 
+            ncol=3,                       
+            frameon=False,
+            fontsize=8
+        )
 
         if main_plot:
+            self.axd["stat_graph"].set_title("Average across the town")
             ax = self.axd["heatmap"]
             ax.set_title("cells: infectious")
             ax.set_aspect("equal")
@@ -57,6 +69,10 @@ class Plot():
         self.axd["icu"].plot([], [], color = 'r', label = "cases")
 
 if len(sys.argv) < 2:
+    print("Did not recive a path to csv file")
+    os._exit(0)
+if not os.path.isfile(sys.argv[1]):
+    print("Did not recive a valid path to csv file")
     os._exit(0)
 csv_file_path = sys.argv[1]
 def read_config(path = "grid_size.txt"):
@@ -145,7 +161,15 @@ def read_csv():
                         infectious + 
                         float(cell[fields.index("recovered")])) / infectious
 
-            
+def flush_drawing(delay):
+    for Plot in list(cell_to_graph.values()):
+        try:
+            if plt.fignum_exists(Plot.fig.number):
+                Plot.fig.canvas.draw_idle()
+                Plot.fig.canvas.flush_events()
+        except:
+            pass
+    time.sleep(delay)
 
 
 
@@ -160,6 +184,7 @@ elif hasattr(manager.window, "setMinimumSize"): #type: ignore
 
 #plt.tight_layout()
 plt.ion()
+plt.show(block=False)
 #Main loop
 while (True):
 
@@ -169,12 +194,14 @@ while (True):
         print("Main window closed -> exiting")
         os._exit(0)
 
+
+
     #Interpreting the commands
     command = []
     try:
         command = queue.get(timeout=0.05).lower().split(" ")
     except Queue.Empty:
-        plt.pause(0.2)
+        flush_drawing(0.1)
         continue
 
     match command[0]:
@@ -197,7 +224,7 @@ while (True):
                     figure = cell_to_graph[command[1]].fig
                     if plt.fignum_exists(figure.number):
                         plt.close(figure)
-                        plt.pause(0.1)
+                        flush_drawing(0.1)
                     cell_to_graph.pop(command[1], None)
             else:
                 plt.close('all')
@@ -214,7 +241,7 @@ while (True):
             os._exit(0)
             
         case _:
-            plt.pause(0.1)
+            flush_drawing(0.1)
             continue
 
 
@@ -225,8 +252,9 @@ while (True):
     #Update the plots
     x_axis = list(range(len(cell_to_graph["-1"].memory["susceptible"][1:])))
 
-    for key in cell_to_graph.keys():
+    for key in list(cell_to_graph.keys()):
         if not plt.fignum_exists(cell_to_graph[key].fig.number):
+            cell_to_graph.pop(key)
             continue
         
         plot = cell_to_graph[key]
@@ -259,6 +287,9 @@ while (True):
         plot.axd["icu"].relim()
         plot.axd["icu"].autoscale_view()
 
+        #Show plots
+        flush_drawing(0.1)
+
     if latest_infectious:
         cells = sorted(latest_infectious)
         main_plot = cell_to_graph["-1"]
@@ -266,10 +297,9 @@ while (True):
         values = [latest_infectious[j] for j in cells]
         main_plot.cell_dots.set_array(values)
         main_plot.cell_dots.set_clim(0, max(values) or 1)
-        #Show plots
-        plt.show(block=False)
-        plt.pause(0.1)
+
+    plt.show(block=False)
 
 
 plt.close('all')
-sys.os._exit(0)
+os._exit(0)
