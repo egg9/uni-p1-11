@@ -6,11 +6,11 @@
 
 
  //TODO: If the we restart the simulation, trans will presist here
-live_e state[4] = {inactive, inactive, inactive, inactive};
+live_e state[4] = {INACTIVE, INACTIVE, INACTIVE, INACTIVE};
 
 void set_restrictions(grid_t* town, char answer) {
     if (answer == 'Y' || answer == 'y') { //TODO: Maybe add one reverse if on top?
-        printf("Do you want face masks. Will reduce transmission rate by 14 percent [%s]? [Y/N] \n", state[0] == active ? "active" : "inactive");
+        printf("Do you want face masks. Will reduce transmission rate by 14 percent [%s]? [Y/N] \n", state[0] == ACTIVE ? "active" : "inactive");
         char FM;
         do {
             scanf(" %c", &FM);
@@ -30,7 +30,7 @@ void set_restrictions(grid_t* town, char answer) {
 
     if (answer == 'Y' || answer == 'y') { //TODO: Maybe add one reverse if on top?
         printf("Do you want to close down educational institutions. Will reduce transmission rate by 60 percent [%s]? [Y/N] \n",
-               state[1] == active ? "active" : "inactive");
+               state[1] == ACTIVE ? "active" : "inactive");
         char EI;
         do {
             scanf(" %c", &EI);
@@ -50,7 +50,7 @@ void set_restrictions(grid_t* town, char answer) {
     }
 
     if (answer == 'Y' || answer == 'y') { //TODO: Maybe add one reverse if on top?
-        printf("Do you want to close down public places. Will reduce transmission rate by 30 percent [%s]? [Y/N] \n", state[2] == active ? "active" : "inactive");
+        printf("Do you want to close down public places. Will reduce transmission rate by 30 percent [%s]? [Y/N] \n", state[2] == ACTIVE ? "active" : "inactive");
         char PB;
         do {
             scanf(" %c", &PB);
@@ -69,7 +69,7 @@ void set_restrictions(grid_t* town, char answer) {
     }
 
     if (answer == 'Y' || answer == 'y') { //TODO: Maybe add one reverse if on top?
-        printf("Do you want to disable flights in the country [%s][Y/N] \n", state[3] == active ? "active" : "inactive");
+        printf("Do you want to disable flights in the country [%s][Y/N] \n", state[3] == ACTIVE ? "active" : "inactive");
         char PB;
         do {
             scanf(" %c", &PB);
@@ -90,59 +90,59 @@ void set_restrictions(grid_t* town, char answer) {
 
 
 void face_mask(grid_t* town, bool on) {
-    if (on && state[0] == active) {
+    if (on && state[0] == ACTIVE) {
         printf("Face masks are already active\n");
         return;
     }
-    if (!on && state[0] == inactive) {
+    if (!on && state[0] == INACTIVE) {
         printf("Face masks are already inactive\n");
         return;
     }
 
     if (on) {
         town->stats_const.transmission_rate *= 0.86; //reduces transmission rate by 14%
-        state[0] = active;
+        state[0] = ACTIVE;
     } else {
         town->stats_const.transmission_rate /= 0.86; //Gets it back to normal
-        state[0] = inactive;
+        state[0] = INACTIVE;
     }
 }
 
 void educational_institution(grid_t* town, bool on) {
-    if (on && state[1] == active) {
+    if (on && state[1] == ACTIVE) {
         printf("Educational institutions are already active\n");
         return;
     }
-    if (!on && state[1] == inactive) {
+    if (!on && state[1] == INACTIVE) {
         printf("Educational institutions are already inactive\n");
         return;
     }
 
     if (on) {
         town->stats_const.transmission_rate *= 0.40; //will reduce transmission rate by 60%
-        state[1] = active;
+        state[1] = ACTIVE;
     } else {
         town->stats_const.transmission_rate /= 0.40;
-        state[1] = inactive;
+        state[1] = INACTIVE;
     }
 }
 
 void public_places(grid_t* town, bool on) {
-    if (on && state[2] == active) {
+    if (on && state[2] == ACTIVE) {
         printf("Public places are already active\n");
         return;
     }
-    if (!on && state[2] == inactive) {
+    if (!on && state[2] == INACTIVE) {
         printf("Public places are already inactive\n");
         return;
     }
 
     if (on) {
         town->stats_const.transmission_rate *= 0.70; //will reduce transmission rate by 30%
-        state[2] = active;
+        state[2] = ACTIVE;
     } else {
         town->stats_const.transmission_rate /= 0.70;
-        state[2] = inactive;
+        state[2] = INACTIVE;
     }
 }
 
@@ -150,19 +150,19 @@ void flights(grid_t* town, bool on) { //TODO: Town is not used
     if (!town) {
         return;
     }
-    if (on && state[3] == active) {
+    if (on && state[3] == ACTIVE) {
         printf("Flights are already active\n");
         return;
     }
-    if (!on && state[3] == inactive) {
+    if (!on && state[3] == INACTIVE) {
         printf("Flights are already inactive\n");
         return;
     }
 
     if (on) {
-        state[3] = active;
+        state[3] = ACTIVE;
     } else {
-        state[3] = inactive;
+        state[3] = INACTIVE;
     }
 }
 

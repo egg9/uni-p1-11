@@ -22,12 +22,7 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
         printf("The number of days must be at least 1\n");
         return;
     }
-    int check; //If you said this yes to disable flights then the code further dow is not run
-    if (state[3] == active){
-        check = 0;
-    } else {
-        check = 1;
-    }
+
     for (int day = 0; day < days; day++) {
         long long cells = (long long)town->x_size * town->y_size;
 
@@ -87,7 +82,7 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
                 CalcNextDay(&town->stats[index], town->stats_const);
             }
         }
-        if (check == 1) {
+        if (state[3] == ACTIVE) {
             int from = rand() % cells;
             int to;
             do {

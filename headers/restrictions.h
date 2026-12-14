@@ -12,8 +12,8 @@
 
 typedef enum live
 {
-    active,
-    inactive
+    ACTIVE,
+    INACTIVE
 } live_e;
 extern live_e state[4];
 void set_restrictions(grid_t* town, char answer);
