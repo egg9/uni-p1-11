@@ -36,7 +36,7 @@ class Plot():
         )
 
         if main_plot:
-            self.axd["stat_graph"].set_title("Average across the town")
+            self.axd["stat_graph"].set_title("Total across the town")
             ax = self.axd["heatmap"]
             ax.set_title("cells: infectious")
             ax.set_aspect("equal")
@@ -156,10 +156,10 @@ def read_csv():
                     cell_to_graph["-1"].memory["heatmap"][int(cell[fields.index("cell")])] = 0
 
                 else:
-                    cell_to_graph["-1"].memory["heatmap"][int(cell[fields.index("cell")])] = (
+                    cell_to_graph["-1"].memory["heatmap"][int(cell[fields.index("cell")])] = infectious / (
                         float(cell[fields.index("susceptible")]) + 
                         infectious + 
-                        float(cell[fields.index("recovered")])) / infectious
+                        float(cell[fields.index("recovered")]))
 
 def flush_drawing(delay):
     for Plot in list(cell_to_graph.values()):
