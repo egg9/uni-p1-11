@@ -121,7 +121,10 @@ int main(void)
 
             if (x >= 0 && y >= 0 && x < town->x_size && y < town->y_size)
             {
-                open_graph_cell((long long)y * town->x_size + x);
+                if (!open_graph_cell((long long)y * town->x_size + x))
+                {
+                    fprintf(stderr, "Displaying a cell failed\n");
+                }
                 break;
             }
             fprintf(stderr, "Cell does not exist\n");

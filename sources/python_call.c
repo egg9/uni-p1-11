@@ -24,13 +24,17 @@ static void reopen(void)
  * false if the message was not sendt
  * true if the message was sendt
  * */
-static bool flush_command(void)
+static bool flush_command(bool reopen_b)
 {
     if (fflush(graph) != 0)
     {
-        fprintf(stderr, "Lost connection to the graphing script, restoring the connetion\n");
+        fprintf(stderr, "Lost connection to the graphing script\n");
 
-        reopen();
+        if (reopen_b)
+        {
+            fprintf(stderr, "Restoring the connetion\n");
+            reopen();
+        }
 
         return false;
     }
@@ -83,8 +87,14 @@ bool update_graphs(void)
         return false;
     }
 
-    fprintf(graph, "update\n");
-    if (!flush_command())
+    if (fprintf(graph, "update\n") >= 0)
+    {
+        if (!flush_command(true))
+        {
+            return false;
+        }
+    }
+    else
     {
         return false;
     }
@@ -100,10 +110,9 @@ bool close_graph_connection(bool crashed)
         return false;
     }
 
-    if (!crashed)
+    if (!crashed && fprintf(graph, "close\n") >= 0)
     {
-        fprintf(graph, "close\n");
-        flush_command();
+        flush_command(false);
     }
 
     pclose(graph);
@@ -124,8 +133,14 @@ bool open_graph_cell(long long cell)
         return false;
     }
 
-    fprintf(graph, "open %lld\n", cell);
-    if (!flush_command())
+    if (fprintf(graph, "open %lld\n", cell) >= 0)
+    {
+        if (!flush_command(true))
+        {
+            return false;
+        }
+    }
+    else
     {
         return false;
     }
