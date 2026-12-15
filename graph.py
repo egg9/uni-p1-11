@@ -37,13 +37,21 @@ class Plot():
 
         if main_plot:
             self.axd["stat_graph"].set_title("Total across the town")
+            
             ax = self.axd["heatmap"]
             ax.set_title("cells: infectious")
             ax.set_aspect("equal")
-            ax.set_xlim(-0.5, X_SIZE - 0.5)
-            ax.set_ylim(-0.5, Y_SIZE - 0.5)
-            self.cell_dots = ax.scatter([], [], c = [], cmap = "Reds", s = 600)
-            self.fig.colorbar(self.cell_dots, ax = ax, label = "infectious")
+            ax.set_xlim(0, X_SIZE )
+            ax.set_ylim(0, Y_SIZE )
+
+            # Convert data spacing to points (1 inch = 72 points)
+            diameter_pts = (1 / X_SIZE) * ax.get_window_extent().transformed(self.fig.dpi_scale_trans.inverted()).width * 72
+            dot_size = (diameter_pts * 0.8) ** 2
+            coords = [(x + 0.5, y + 0.5) for x in range(X_SIZE) for y in range(Y_SIZE)]
+            x_coords, y_coords = zip(*coords)
+
+            self.cell_dots = ax.scatter(x_coords, y_coords, c = [0.0 for _ in range(X_SIZE*Y_SIZE)], cmap = "Reds", vmin = 0, vmax = 1, s = dot_size)
+            self.fig.colorbar(self.cell_dots, ax = ax, label = "Total/infectious")
     
         self.axd["rates"].set_title("rates")
         self.axd["rates"].set_xlabel("Days")
@@ -85,7 +93,7 @@ def read_config(path = "grid_size.txt"):
     return sizes["x_size"], sizes["y_size"]
 
 X_SIZE, Y_SIZE = read_config()
-latest_infectious: dict[int, float] = {}  #cell number -> latest value
+#latest_infectious: dict[int, float] = {}  #cell number -> latest value
 
 #long long cell -> (fig, axd, double values with respect for time callable by name, ?main_graph)
 cell_to_graph: dict[str, Plot] = {
@@ -149,7 +157,7 @@ def read_csv():
                     cell_to_graph["-1"].memory[key].append( sums[key] / len(day_buffer) )
 
             for cell in day_buffer:
-                latest_infectious[int(cell[1])] = float(cell[3])
+                #latest_infectious[int(cell[1])] = float(cell[3])
                 infectious = float(cell[fields.index("infectious")])
 
                 if infectious == 0:
@@ -268,9 +276,10 @@ while (True):
         plot.axd["stat_graph"].relim()
         plot.axd["stat_graph"].autoscale_view()
         
-        if key != "-1":
-            pass
+        if key == "-1":
+            
             #plot.axd["heatmap"].plot(x_axes, plot.memory["susceptible"], color = 'b', label = "susceptible")
+            plot.cell_dots.set_array(plot.memory["heatmap"])
     
         for line in plot.axd["rates"].get_lines():
             line.set_data(x_axis, plot.memory[ str(line.get_label()) ][1:])
@@ -290,13 +299,14 @@ while (True):
         #Show plots
         flush_drawing(0.1)
 
-    if latest_infectious:
+    """if latest_infectious:
         cells = sorted(latest_infectious)
         main_plot = cell_to_graph["-1"]
         main_plot.cell_dots.set_offsets([(j % X_SIZE, j // X_SIZE) for j in cells])
         values = [latest_infectious[j] for j in cells]
         main_plot.cell_dots.set_array(values)
         main_plot.cell_dots.set_clim(0, max(values) or 1)
+        """
 
     plt.show(block=False)
 
