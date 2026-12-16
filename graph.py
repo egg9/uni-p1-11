@@ -51,7 +51,7 @@ class Plot():
             x_coords, y_coords = zip(*coords)
 
             self.cell_dots = ax.scatter(x_coords, y_coords, c = [0.0 for _ in range(X_SIZE*Y_SIZE)], cmap = "Reds", vmin = 0, vmax = 1, s = dot_size)
-            self.fig.colorbar(self.cell_dots, ax = ax, label = "Total/infectious")
+            self.fig.colorbar(self.cell_dots, ax = ax, label = "infectious/total")
     
         self.axd["rates"].set_title("rates")
         self.axd["rates"].set_xlabel("Days")
