@@ -17,7 +17,7 @@ static char csv_file_path_static[python_command_size] = "\0";
 static void reopen(void)
 {
     close_graph_connection(true);
-    open_graph_connection(csv_file_path_static);
+    open_graph_connection(NULL);
     update_graphs();
 }
 /**@returns
@@ -67,8 +67,8 @@ bool open_graph_connection(char *csv_file_path)
     else
     {
         snprintf(python_command, python_command_size, "%s %s > python_std.txt 2>&1", PLOT_CMD, csv_file_path);
+        fclose(fptr);
     }
-    fclose(fptr);
 
     graph = popen(python_command, "w");
     if (!graph)
