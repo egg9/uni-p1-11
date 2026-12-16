@@ -185,10 +185,11 @@ readin_thread = threading.Thread(target = read_stdin, daemon=True )
 readin_thread.start()
 
 manager = plt.get_current_fig_manager()
-if hasattr(manager.window, "minsize"):          #type: ignore
-    manager.window.minsize(900, 400)            #type: ignore
-elif hasattr(manager.window, "setMinimumSize"): #type: ignore
-    manager.window.setMinimumSize(900, 400)     #type: ignore
+window = getattr(manager, "window", None)
+if hasattr(window, "minsize"):          #type: ignore
+    window.minsize(900, 400)            #type: ignore
+elif hasattr(window, "setMinimumSize"): #type: ignore
+    window.setMinimumSize(900, 400)     #type: ignore
 
 #plt.tight_layout()
 plt.ion()
