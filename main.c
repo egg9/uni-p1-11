@@ -24,7 +24,19 @@ int main(void)
         stats_t town_stats = {0};
         stats_const_t town_stats_const = {0};
 
-        bool from_config = load_config("config.txt", &x_size, &y_size, &town_stats, &town_stats_const);
+        printf("Do you want to load start values from config.txt? (y/n):");
+        int answer = getchar();
+
+        bool from_config = false;
+        if (answer == 'y' || answer == 'Y')
+        {
+            from_config = load_config("config.txt", &x_size, &y_size, &town_stats, &town_stats_const);
+        }
+        else if (answer != 'n' && answer != 'N')
+        {
+            fprintf(stderr, "Expected (y/n), but got %c\n");
+        }
+
         if (from_config)
         {
             printf("Loaded the start values from config.txt\n");
