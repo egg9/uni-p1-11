@@ -1,6 +1,7 @@
 from matplotlib.animation import FuncAnimation
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
+from matplotlib.colors import SymLogNorm
 from matplotlib.axes import Axes
 from itertools import takewhile
 from itertools import islice
@@ -50,7 +51,7 @@ class Plot():
             coords = [(x + 0.5, y + 0.5) for x in range(X_SIZE) for y in range(Y_SIZE)]
             x_coords, y_coords = zip(*coords)
 
-            self.cell_dots = ax.scatter(x_coords, y_coords, c = [0.0 for _ in range(X_SIZE*Y_SIZE)], cmap = "Reds", vmin = 0, vmax = 1, s = dot_size)
+            self.cell_dots = ax.scatter(x_coords, y_coords, c = [0.0 for _ in range(X_SIZE*Y_SIZE)], cmap = "Reds", norm = SymLogNorm(linthresh = 0.01, vmin = 0, vmax = 1), s = dot_size)
             self.fig.colorbar(self.cell_dots, ax = ax, label = "infectious/total")
     
         self.axd["rates"].set_title("rates")
