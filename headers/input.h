@@ -5,7 +5,7 @@
 #include "variables.h" // Overvej om denne også skal fjernes hvis main alligevel har dette library
 #include "utils.h"
 
-bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const);
+bool input_first_day(stats_t *day_one_stats, stats_const_t *day_one_stats_const);
 
 int input_grid_size_x();
 

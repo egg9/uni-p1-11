@@ -2,7 +2,7 @@
 
 #include "utils.h"
 
-bool InputFirstDay(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
+bool input_first_day(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
 { 
     char buffer[64];
     bool error = true;
@@ -206,7 +206,7 @@ bool load_config(const char *path, int *x_size, int *y_size, stats_t *stats, sta
         return false;
     }
 
-        stats_const->recovery_rate = 1.0 / stats_const->duration; // gamma = 1/duration, same as in InputFirstDay
+        stats_const->recovery_rate = 1.0 / stats_const->duration; // gamma = 1/duration, same as in input_first_day
         
     return values_read == 10;
 }
