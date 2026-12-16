@@ -1,5 +1,5 @@
-x_size 20
-y_size 20
+x_size 15
+y_size 15
 susceptible 10000
 infectious 1
 transmission_rate 0.3

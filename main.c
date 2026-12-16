@@ -55,7 +55,7 @@ int main(void)
                 printf("illegal input, try again\n");
             }
 
-            while (input_first_day(&town_stats, &town_stats_const) == false)
+            while (InputFirstDay(&town_stats, &town_stats_const) == false)
             {
                 printf("illegal input, try again\n");
             }
