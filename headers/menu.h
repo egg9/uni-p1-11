@@ -1,7 +1,4 @@
 #include "snapshot.h"
-#include "python_call.h"
-#include "calculations.h"
-#include "utils.h"
 
 enum menu_option
 {
