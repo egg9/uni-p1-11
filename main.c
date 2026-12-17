@@ -24,8 +24,9 @@ int main(void)
         stats_t town_stats = {0};
         stats_const_t town_stats_const = {0};
 
-        printf("Do you want to load start values from config.txt? (y/n):");
+        printf("Do you want to load start values from config.txt? (y/n): ");
         int answer = getchar();
+        clear_input_line();
 
         bool from_config = false;
         if (answer == 'y' || answer == 'Y')

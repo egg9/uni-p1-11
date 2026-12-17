@@ -7,7 +7,7 @@ bool input_first_day(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
     char buffer[64];
     bool error = true;
     // Input nye værdier på felterne
-    printf("Input the value for the size of the susceptible group: \n");
+    printf("\nInput the value for the size of the susceptible group per cell: ");
     do
     {
         if (fgets(buffer, sizeof buffer, stdin) == NULL)
@@ -23,7 +23,7 @@ bool input_first_day(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
     } while (error);
 
-    printf("\nInput the value of the transmission rate as a decimal number: \n");
+    printf("\nInput the value of the transmission rate as a decimal number: ");
     do
     {
         if (fgets(buffer, sizeof buffer, stdin) == NULL)
@@ -39,7 +39,7 @@ bool input_first_day(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
     } while (error);
 
-    printf("\nInput the value for the immunity waning time as a whole number \n");
+    printf("\nInput the value for the immunity waning time as a whole number: ");
     do
     {
         if (fgets(buffer, sizeof buffer, stdin) == NULL)
@@ -55,7 +55,7 @@ bool input_first_day(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
     } while (error);
 
-    printf("\nInput the value for the duration of the disease in whole days: \n");
+    printf("\nInput the value for the duration of the disease in whole days: ");
     do
     {
         if (fgets(buffer, sizeof buffer, stdin) == NULL)
@@ -72,7 +72,7 @@ bool input_first_day(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
     } while (error);
     day_one_stats_const->recovery_rate = 1.0 / day_one_stats_const->duration;
 
-    printf("\nInput the amount of starting infectious: \n");
+    printf("\nInput the amount of starting infectious: ");
     do
     {
         if (fgets(buffer, sizeof buffer, stdin) == NULL)
@@ -88,7 +88,7 @@ bool input_first_day(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
     } while (error);
 
-    printf("\nInput the travel rate: \n");
+    printf("\nInput the travel rate: ");
     do
     {
         if (fgets(buffer, sizeof buffer, stdin) == NULL)
@@ -104,7 +104,7 @@ bool input_first_day(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
     } while (error);
 
-    printf("\nInput the ICU capacity: \n");
+    printf("\nInput the ICU capacity: ");
     do
     {
         if (fgets(buffer, sizeof buffer, stdin) == NULL)
@@ -120,7 +120,7 @@ bool input_first_day(stats_t *day_one_stats, stats_const_t *day_one_stats_const)
         }
     } while (error);
 
-    printf("\nInput the rate of which cases become ICU critical [0.0 - 1.0]: \n");
+    printf("\nInput the rate of which cases become ICU critical [0.0 - 1.0]: ");
     do
     {
         if (fgets(buffer, sizeof buffer, stdin) == NULL)
