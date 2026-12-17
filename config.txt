@@ -1,10 +1,10 @@
-x_size 20
-y_size 20
-susceptible 10000
+x_size 10
+y_size 10
+susceptible 5930
 infectious 1
-transmission_rate 0.3
+transmission_rate 0.18
 immunity_wane 365
-duration 7
+duration 14
 travel_rate 0.01
-ICU_beds 300
+ICU_beds 83
 ICU_cases_rate 0.02
