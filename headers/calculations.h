@@ -5,10 +5,10 @@
 #include "variables.h" // Overvej om denne også skal fjernes hvis main alligevel har dette library
 #include <math.h>
 
-void CalcNextDay(stats_t *town_stats, stats_const_t st_const);
+void calc_next_day(stats_t *town_stats, stats_const_t st_const);
 
 stats_t f(stats_t st, stats_const_t st_const);
 
-stats_t RungeKutta(stats_t st, stats_const_t st_const, double h);
+stats_t runge_kutta(stats_t st, stats_const_t st_const, double h);
 
 #endif

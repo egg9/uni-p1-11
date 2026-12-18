@@ -19,7 +19,7 @@ stats_t f(stats_t st, stats_const_t st_const)
     return st;
 }
 
-stats_t RungeKutta(stats_t st, stats_const_t st_const, double h)
+stats_t runge_kutta(stats_t st, stats_const_t st_const, double h)
 {
     stats_t temp;
 
@@ -55,7 +55,7 @@ stats_t RungeKutta(stats_t st, stats_const_t st_const, double h)
     return st;
 }
 
-void CalcNextDay(stats_t *town_stats, stats_const_t st_const)
+void calc_next_day(stats_t *town_stats, stats_const_t st_const)
 {
 
     stats_t st  = *town_stats;
@@ -70,7 +70,7 @@ void CalcNextDay(stats_t *town_stats, stats_const_t st_const)
     /* Integrate one day forward */
     for (int step = 0; step < STEPS_PER_DAY; step++)
     {
-        st = RungeKutta(st, st_const, h);
+        st = runge_kutta(st, st_const, h);
     }
 
     st.R_t = (st_const.transmission_rate / (1.0 / st_const.duration)) * (st.susceptible / N); /*Update effective

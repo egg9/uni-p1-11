@@ -79,7 +79,7 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
 
                 town->stats[index].infectious += new_infectious;
                 town->stats[index].susceptible -= new_infectious;
-                CalcNextDay(&town->stats[index], town->stats_const);
+                calc_next_day(&town->stats[index], town->stats_const);
             }
         }
         if (state[3] == INACTIVE) {
