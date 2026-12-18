@@ -1,3 +1,6 @@
+#ifndef MENU_H
+#define MENU_H
+
 #include "snapshot.h"
 #include "python_call.h"
 #include "calculations.h"
@@ -14,3 +17,5 @@ enum menu_option
 void print_menu(void);
 void skip_days(snapshot_t *snapshot, grid_t *town);
 int check_int(const char *prompt);
+
+#endif
