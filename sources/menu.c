@@ -79,7 +79,7 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
 
                 town->stats[index].infectious += new_infectious;
                 town->stats[index].susceptible -= new_infectious;
-                CalcNextDay(&town->stats[index], town->stats_const);
+                calc_next_day(&town->stats[index], town->stats_const);
             }
         }
         if (state[3] == INACTIVE) {
@@ -92,7 +92,7 @@ void skip_days(snapshot_t *snapshot, grid_t *town)
             //How many infected travels today
             double travellers = town->stats[from].infectious * town->stats_const.travel_rate;
 
-            double to_population = town->stats[to].susceptible + town->stats[to].infectious + town->stats[to].susceptible;
+            double to_population = town->stats[to].susceptible + town->stats[to].infectious + town->stats[to].recovered;
             if (to_population > 0 && travellers > 0) {
                 double travel_infected = town->stats_const.transmission_rate * town->stats[to].susceptible * travellers /to_population;
 

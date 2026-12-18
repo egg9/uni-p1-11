@@ -1,3 +1,6 @@
+#ifndef UTILS_H
+#define UTILS_H
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -21,4 +24,6 @@ double str2double(const char* buffer, bool *error);
 
 //used to clear the stdin
 void clear_input_line(void);
+
+#endif
 
