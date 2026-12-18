@@ -17,7 +17,7 @@ grid_t *create_grid(const int x_size, const int y_size)
     grid->stats = calloc((long long)x_size * y_size, sizeof(stats_t));
     if (!grid->stats)
     {
-        fprintf(stderr, "Can't reserve enough space for the grid struct pool\n");
+        fprintf(stderr, "Can't reserve enough space for the grid struct stats array\n");
         free(grid);
         return NULL;
     }
