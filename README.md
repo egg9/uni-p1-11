@@ -1,4 +1,4 @@
-\section{User manual}
+<h1>User manual<\h1>
 This user manual explains how to use the program. The manual is split into 3 sections: basic usage, advanced usage, and errors. Every section will add more technical knowledge about the program, but will also assume that the user is more technologically advanced.
 
 \subsection{Basic usage}
