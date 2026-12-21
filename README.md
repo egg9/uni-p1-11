@@ -1,4 +1,4 @@
-<h1>!!!Make sure Python and matplotlib are installed on the user's computer before running; otherwise, the C program will try to open and run Python.!!!</h1>
+!!!Make sure Python and matplotlib are installed on the user's computer before running; otherwise, the C program will try to open and run Python.!!!
 
 
 <h1>User manual</h1>
