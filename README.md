@@ -34,8 +34,8 @@ The first question the program asks is whether the user wants to use the config 
 
 <h3>graph.py</h3>
 This is the Python program used to graphically display results of the simulation. This program can be used on its own as long as a CSV file created by the C program is included as an argument.
-```sh
-Project_directory>python graph.py yyyy-mm-dd_HH-MM-SS.csv
-```
+<code>Project_directory>python graph.py yyyy-mm-dd_HH-MM-SS.csv</code>
+
+
 
 For the user's convenience, Python's text output is written to a file called python\_std.txt instead of the console used by the C program. If Python crashes, the user can see what happened in that file.
